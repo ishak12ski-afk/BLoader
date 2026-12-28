@@ -141,7 +141,7 @@ def prepare_api(install, work):
         for name in ('FNA', 'ReLogic', 'TerrariaHooks', 'log4net'):
             refs.append(max((install / 'Libraries' / name).glob('*/' + name + '.dll')))
         compile_cs(dll, API_FILES, refs, install=install)
-        shutil.copyfile(ROOT / 'BUNNY-LOADER-NOTICE.md', source / 'BUNNY-LOADER-NOTICE.md')
+        shutil.copyfile(ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md', source / 'BUNNY-LOADER-NOTICE.md')
         (source / 'build.txt').write_text('displayName = BLPC Bunny API\nversion = 1.2.0\n'
                                           'author = BLPC\nnoCompile = true\nsortAfter = SubworldLibrary\n', 'utf-8')
     return source

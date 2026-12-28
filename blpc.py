@@ -106,7 +106,7 @@ def unpack_package(package, staging, references=None, convert=None):
                 for file in API_FILES:
                     if file.name != 'BlpcBunnyApi.cs':
                         shutil.copyfile(file, support / file.name)
-                shutil.copyfile(ROOT / 'BUNNY-LOADER-NOTICE.md', support / 'BUNNY-LOADER-NOTICE.md')
+                shutil.copyfile(ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md', support / 'BUNNY-LOADER-NOTICE.md')
         display_name = str(manifest.get("name") or mod_id).splitlines()[0].strip() or mod_id
         metadata = f"displayName = {display_name}\nversion = {version}\n"
         if binary:

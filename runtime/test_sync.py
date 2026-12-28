@@ -26,7 +26,7 @@ class SyncTests(unittest.TestCase):
         self.cache = self.profile / 'last-sync.json'
         self.inbox.mkdir()
         for file in ('tML/tModLoader.dll', 'blpc.py', 'example_basic.py', 'example/Starter.cs',
-                     'BUNNY-LOADER-NOTICE.md', 'runtime/legacy.py', 'runtime/Menu/build.txt', 'runtime/Menu/Menu.cs'):
+                     'ModSources/BlpcBunnyApi/BUNNY-LOADER-NOTICE.md', 'runtime/legacy.py', 'runtime/Menu/build.txt', 'runtime/Menu/Menu.cs'):
             path = self.root / file
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(file, encoding='utf-8')

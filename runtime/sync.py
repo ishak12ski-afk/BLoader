@@ -59,7 +59,7 @@ def input_stamp(install, folder):
     # Use metadata on the normal launch path. Only changed installations need
     # to open packages and compute content hashes for the build cache.
     files = [install / 'tModLoader.dll', ROOT / 'blpc.py', ROOT / 'example_basic.py',
-             ROOT / 'example/Starter.cs', ROOT / 'BUNNY-LOADER-NOTICE.md']
+             ROOT / 'example/Starter.cs', ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md']
     files += [p for p in (ROOT / 'runtime').rglob('*')
               if p.suffix in ('.cs', '.py', '.assets', '.hjson') or p.name == 'build.txt']
     files += [p for p in folder.iterdir() if p.name.lower() == 'disabled.json'
@@ -153,13 +153,13 @@ def sync(install, profile, folder, scanner, report, *, split_preview=False):
             source.mkdir(parents=True)
             for file in menu_files:
                 shutil.copyfile(file, source / file.name)
-            shutil.copyfile(ROOT / 'BUNNY-LOADER-NOTICE.md', source / 'BUNNY-LOADER-NOTICE.md')
+            shutil.copyfile(ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md', source / 'BUNNY-LOADER-NOTICE.md')
             return source
 
         ensure('BlpcMenu', fingerprint(common, [(p.name, digest(p)) for p in menu_files],
-                                       digest(ROOT / 'BUNNY-LOADER-NOTICE.md')), prepare_menu, 'Bunny menu (Ctrl + L)')
+                                       digest(ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md')), prepare_menu, 'Bunny menu (Ctrl + L)')
         api_key = fingerprint(common, [(f.name, digest(f)) for f in binary.API_FILES],
-                              digest(Path(binary.__file__)), digest(ROOT / 'BUNNY-LOADER-NOTICE.md'))
+                              digest(Path(binary.__file__)), digest(ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md'))
         for p, refs in ordered(packages, report):
             try:
                 for ref in refs:

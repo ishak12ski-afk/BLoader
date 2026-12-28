@@ -23,5 +23,3 @@ BLoader is currently in public beta. it lets you import Bunny Loader mods into t
 ## source
 
 the tModLoader project is in [ModSources/BlpcBunnyApi](ModSources/BlpcBunnyApi). the importer and its tests are in [runtime](runtime). run `python -I -B runtime/test_inbox.py` to test the import queue. for tests that use Bunny Loader sources, run `git submodule update --init` first.
-
-[BLPC development notes](BLPC.md) · [Bunny Loader credits and licensing](BUNNY-LOADER-NOTICE.md)
