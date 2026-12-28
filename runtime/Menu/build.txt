@@ -1,0 +1,3 @@
+displayName = BLPC • Меню
+author = BLPC
+version = 1.0.0

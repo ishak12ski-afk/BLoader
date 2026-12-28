@@ -1,0 +1,1 @@
+Desktop compatibility probe for the Bunny Loader C# GlobalItem sample. Doubles positive base damage on items.

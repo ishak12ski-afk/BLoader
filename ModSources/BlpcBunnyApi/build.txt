@@ -1,0 +1,5 @@
+displayName = BLoader
+author = BLPC
+version = 1.2.1
+sortAfter = SubworldLibrary
+buildIgnore = Import.cmd, mods/*, Tools/*, import.*, import-state.json, bin/*, obj/*, .vs/*, *.csproj, *.csproj.user

@@ -1,0 +1,17 @@
+name: Build BLPC for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compile launcher
+        shell: powershell
+        run: ./desktop/build.ps1
+

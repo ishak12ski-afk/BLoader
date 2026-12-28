@@ -1,0 +1,3 @@
+[submodule "upstream-bunny-loader"]
+	path = upstream-bunny-loader
+	url = https://github.com/JonataOliveiraa/Bunny-Loader.git
