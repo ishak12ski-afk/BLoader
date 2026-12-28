@@ -1,4 +1,3 @@
-// Data model adapted from Bunny Loader's TagCompound and TagConvert.
 using System;
 using System.Collections;
 using System.Collections.Generic;

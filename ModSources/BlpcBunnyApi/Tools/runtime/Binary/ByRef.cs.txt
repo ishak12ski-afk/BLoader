@@ -6,8 +6,6 @@ internal sealed partial class Converter
 {
     private bool RewriteByRef(MethodBody body, Instruction ins)
     {
-        // Some generated hooks take the address of an argument that is already
-        // ref T. A direct parameterless struct call needs T&, never T&&.
         if (ins.OpCode.Code is not (Code.Ldarga or Code.Ldarga_S) ||
             ins.Operand is not ParameterDefinition { ParameterType: ByReferenceType address } ||
             ins.Previous?.OpCode.OpCodeType == OpCodeType.Prefix ||

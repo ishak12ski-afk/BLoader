@@ -58,12 +58,9 @@ internal sealed partial class Converter
                 storage.ElementType is not GenericInstanceType element || element.ElementType.FullName != AssetName ||
                 element.GenericArguments.Count != 1 || element.GenericArguments[0].FullName != wrapper.GenericArguments[0].FullName)
                 return false;
-            // The member signature still uses !0. Its declaring type supplies that argument.
             constructor.DeclaringType = wrapper;
         } else if (ctor.Parameters[0].ParameterType.FullName != storage.FullName) return false;
 
-        // Keep the original instruction as the branch target. Mobile Projectile is
-        // a struct receiver, so its address now holds a reference to a PC projectile.
         var il = body.GetILProcessor();
         var read = field.IsStatic ? OpCodes.Ldsfld : OpCodes.Ldfld;
         var desktopField = mod.ImportReference(field);
@@ -101,7 +98,6 @@ internal sealed partial class Converter
             ins.Operand = target;
             return true;
         }
-        // ReLogic returns the actual asset object. Compare its identity directly.
         if (call.HasThis || call.Name is not ("op_Equality" or "op_Inequality") || call.Parameters.Count != 2 ||
             call.ReturnType.MetadataType != MetadataType.Boolean ||
             !call.Parameters.All(p => p.ParameterType is GenericInstanceType t && t.ElementType.FullName == AssetName &&
@@ -117,9 +113,6 @@ internal sealed partial class Converter
         return true;
     }
 
-    // Split's trail helpers read the first inline slot by address, then call
-    // Unsafe.Add or MemoryMarshal.CreateReadOnlySpan. Keep the receiver on the
-    // stack, replacing the entire operation with a checked view into tML storage.
     private bool RewriteArrayField(MethodBody body, Instruction ins, FieldReference field)
     {
         if (RewriteUiField(body, ins, field)) return true;
@@ -162,7 +155,6 @@ internal sealed partial class Converter
         return true;
     }
 
-    // The first instruction may already be a jump destination or an exception boundary.
     private static bool EmitGraphics(MethodBody body, Instruction ins, IEnumerable<Instruction> steps)
     {
         var il = body.GetILProcessor();
@@ -244,15 +236,12 @@ internal sealed partial class Converter
         if (target == null) return false;
         var desktop = new GenericInstanceMethod(mod.ImportReference(target));
         desktop.GenericArguments.Add(request.GenericArguments[0]);
-        // Bunny declares DoNotLoad, AsyncLoad, ImmediateLoad in that order.
-        // Resolve the desktop constants by name, including non-literal call arguments.
         int? Value(string name) => mode.Fields.FirstOrDefault(f => f.Name == name && f.IsLiteral)?.Constant as int?;
         if (Value("DoNotLoad") != 0 || Value("AsyncLoad") is not int asyncValue || Value("ImmediateLoad") is not int immediateValue)
             return false;
         var local = GraphicsLocal(body, mod.TypeSystem.Int32);
         var steps = new List<Instruction> { Instruction.Create(OpCodes.Stloc, local) };
         if (repository) {
-            // Bunny's UtilsExtensions.Request uses Terraria assets for every receiver.
             var path = GraphicsLocal(body, mod.TypeSystem.String);
             steps.Add(Instruction.Create(OpCodes.Stloc, path));
             steps.Add(Instruction.Create(OpCodes.Pop));
@@ -320,7 +309,6 @@ internal sealed partial class Converter
 
     private bool RewriteNamedColor(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
-        // A named color is a property on FNA. Only replace transient, read-only uses.
         if (ins.Next?.OpCode.Code != Code.Call || ins.Next.Operand is not MethodReference consumer ||
             consumer.DeclaringType.FullName != ColorType || !consumer.HasThis || consumer.HasParameters ||
             consumer.Name is not ("ToVector3" or "ToVector4" or "ToString" or "GetHashCode")) return false;
@@ -334,8 +322,6 @@ internal sealed partial class Converter
         });
     }
 
-    // Unlike ldfld, an instance property on a struct always consumes an address.
-    // Distinguish ldarg/ldloc of a Color value from the same instructions on ref Color.
     private static TypeReference GraphicsValueSource(MethodBody body, Instruction i)
     {
         if (i == null) return null;
@@ -364,8 +350,6 @@ internal sealed partial class Converter
         if (getter == null || getter.IsStatic || !getter.IsPublic) return false;
         var steps = new List<Instruction>();
         if (ins.OpCode == OpCodes.Ldflda) {
-            // Split formats the channel as hex using Byte.ToString("X2"). Never
-            // supply a temporary for an arbitrary call that could mutate the byte.
             if (ins.Next?.OpCode.Code != Code.Ldstr || ins.Next.Next?.OpCode.Code != Code.Call ||
                 ins.Next.Next.Operand is not MethodReference format || !format.HasThis || format.Name != "ToString" ||
                 format.DeclaringType.MetadataType != MetadataType.Byte || format.Parameters.Count != 1 ||

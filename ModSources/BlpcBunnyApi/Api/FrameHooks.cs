@@ -19,8 +19,6 @@ public static class DesktopFrameHooks
     private static orig_DoUpdate updateChain;
     private static orig_DrawPlayers drawChain;
 
-    // A desktop orig delegate belongs to the current detour invocation. Save
-    // and restore it for nested frames, keeping ordinary frame dispatch allocation-free.
     [ThreadStatic] private static On_Main.orig_DoUpdate updateOriginal;
     [ThreadStatic] private static GameTime updatedTime;
     [ThreadStatic] private static On_LegacyPlayerRenderer.orig_DrawPlayers drawOriginal;

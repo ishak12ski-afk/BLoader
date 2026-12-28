@@ -9,8 +9,6 @@ using Terraria.WorldBuilding;
 
 namespace BlpcWorldCheck;
 
-// Only compiled in an isolated -testservermodloading process. No network
-// listener, cloud access, user saves or permanent worlds are involved.
 public sealed class WorldCheck : ModSystem
 {
     public override void PostSetupRecipes()

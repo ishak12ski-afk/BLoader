@@ -1,4 +1,3 @@
-"""Create a small Bunny v3 source mod in a caller-owned temporary inbox."""
 import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -278,7 +277,6 @@ public sealed class SplitChecks : ModSystem
 
 
 def make_package(folder: Path, *, full_split=False) -> Path:
-    """Return a fresh .bl archive. Refuse to replace an existing package."""
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / 'BunnySourceProbe.bl'
     manifest = dict(blVersion=3, id=path.stem, version='1.0.0',

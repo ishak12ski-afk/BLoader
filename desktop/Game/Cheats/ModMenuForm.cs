@@ -1,5 +1,3 @@
-// Layout adapted from Bunny Loader's CheatBridge.java.
-// Required Notice: Copyright (c) 2026 JonataOliveiraa (https://github.com/JonataOliveiraa/Bunny-Loader)
 using System;
 using System.Collections.Generic;
 using System.Drawing;

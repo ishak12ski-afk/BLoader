@@ -1,4 +1,3 @@
-"""Bunny whip contracts and tests built into the isolated drop probe."""
 
 STUB = '''using System;
 using Terraria.GameContent.Items;
@@ -84,7 +83,6 @@ using Terraria.ID;
 using Terraria.GameContent.Items;
 namespace BunnyDropProbe;
 internal static class WhipCheck {
-    // Compile-check field access on live projectiles without spawning anything.
     internal static void SetBonus(Projectile projectile, int type) {
         projectile.bonusTagDamage += 1;
         projectile.tagEffectType = type;

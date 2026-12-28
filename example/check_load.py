@@ -1,4 +1,3 @@
-"""Windows load test. Keep tML's forced console on a separate temporary desktop."""
 import ctypes as c
 from ctypes import wintypes as w
 import json
@@ -42,7 +41,6 @@ def check_server(install, profile, names, extra_markers=(), *, timeout=60):
     (profile / 'Workshop').mkdir(exist_ok=True)
     os.environ['PATH'] = str(install / 'Libraries' / 'Native' / 'Windows') + os.pathsep + os.environ['PATH']
     os.environ['DOTNET_PROCESSOR_COUNT'] = '2'
-    # tML accepts exactly one ID here. It adds that ID to the mods in enabled.json.
     args = [str(runtime), 'tModLoader.dll', '-server', '-nosteam', '-testservermodloading', names[0],
             '-tmlsavedirectory', str(profile), '-modpath', str(profile / 'Mods'),
             '-steamworkshopfolder', str(profile / 'Workshop')]
@@ -59,7 +57,6 @@ def check_server(install, profile, names, extra_markers=(), *, timeout=60):
     kernel.TerminateProcess.argtypes = (w.HANDLE, w.UINT)
     kernel.CloseHandle.argtypes = (w.HANDLE,)
     name = 'BLPC-Test-' + uuid.uuid4().hex
-    # DESKTOP_CREATEWINDOW | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS. Never switch to it.
     desktop = user.CreateDesktopW(name, None, None, 0, 0x83, None)
     if not desktop:
         raise c.WinError(c.get_last_error())

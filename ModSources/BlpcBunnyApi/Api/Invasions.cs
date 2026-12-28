@@ -1,5 +1,3 @@
-// Bunny's wave API on desktop tML. World data lives with each owning mod and
-// the server alone runs wave callbacks, awards progress and grants rewards.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -237,8 +235,6 @@ public static class InvasionLoader
         } catch (Exception e) { Report(invasion, kind, e); }
     }
 
-    // Full names survive different load orders. Never accept client-supplied
-    // progress. Initial world sync and incremental packets use the same format.
     private const byte Request = 0, State = 1;
     private static ModPacket Packet(byte kind)
     {
@@ -302,8 +298,6 @@ public static class InvasionLoader
     {
         try {
             byte kind = reader.ReadByte();
-            // tML's last message buffer is the server (256), distinct from
-            // Main.maxPlayers (255) and all actual player indices.
             if (Client && kind == State && sender == NetMessage.buffer.Length - 1) {
                 ReadState(reader);
                 return;
@@ -316,7 +310,6 @@ public static class InvasionLoader
             requests[sender] = now;
             if (ModContent.TryFind(name, out ModInvasion invasion)) Start(invasion);
         } catch (Exception e) when (e is IOException or InvalidDataException or FormatException) {
-            // Discard incomplete/malformed packets before committing any state.
         }
     }
 

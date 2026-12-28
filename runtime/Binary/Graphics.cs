@@ -64,8 +64,6 @@ internal sealed partial class Converter
 
     private bool RewriteChat(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
-        // Only the default mobile width and text options have desktop equivalents.
-        // A branch directly to the call could supply a different value.
         if (call.HasGenericParameters || call is GenericInstanceMethod || ins.Previous == null) return false;
         var last = ins.Previous;
         if (call.Name == "ParseMessage" && call.Parameters.Count == 3 &&
@@ -104,8 +102,6 @@ internal sealed partial class Converter
         }
         if (owner.FullName != "Terraria.UI.UIElement" || field.Name != "Elements" ||
             field.FieldType.FullName != "System.Collections.Generic.List`1<Terraria.UI.UIElement>") return false;
-        // tML's public Children returns this exact protected List. Do not materialize
-        // a copy, and reject a backend returning a different enumerable.
         var getter = owner.Methods.FirstOrDefault(m => m.Name == "get_Children" && m.IsPublic && !m.IsStatic &&
             !m.HasParameters && m.HasBody && m.ReturnType.FullName == "System.Collections.Generic.IEnumerable`1<Terraria.UI.UIElement>");
         var il = getter?.Body.Instructions.Where(i => i.OpCode != OpCodes.Nop).ToArray();
@@ -119,8 +115,6 @@ internal sealed partial class Converter
 
     private bool RewriteDrawLayer(MethodBody body, Instruction ins, MethodReference call)
     {
-        // ModProjectile.Projectile has already been lowered to a desktop getter,
-        // followed by stloc and ldloca on the managed projectile reference.
         var receiver = ins.Previous;
         var value = ins.Next;
         if (call.HasParameters || call.HasGenericParameters || call.ReturnType.FullName != "System.Int32&" ||
@@ -144,8 +138,6 @@ internal sealed partial class Converter
 
     private bool RewriteTileMerge(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
-        // Translate the outer indexing operation to a direct row read. Each row
-        // view accesses tML's live bool[], without copying the entire jagged array.
         const string rowName = ArrayName + "<System.Boolean>";
         const string tableName = ArrayName + "<" + rowName + ">";
         if (call.HasParameters || call.ReturnType.FullName != tableName + "&" ||

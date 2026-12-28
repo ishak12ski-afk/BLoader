@@ -4,8 +4,6 @@ using System.Runtime.CompilerServices;
 
 namespace BunnyLoader.Interop;
 
-// Opaque IDs preserve identity across mobile handles. No native address is ever
-// exposed or dereferenced, and handles don't keep old worlds or assets alive.
 public static class DesktopIdentity
 {
     private sealed record Handle(nint Value);
@@ -39,7 +37,6 @@ public static class DesktopIdentity
     public static void Assign<T>(ref T target, nint id) where T : class => target = Resolve<T>(id);
 }
 
-// System.Nullable cannot close over an Item or NPC once it becomes a PC class.
 public readonly struct DesktopOptional<T>
 {
     private readonly T value;

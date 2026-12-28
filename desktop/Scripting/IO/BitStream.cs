@@ -1,4 +1,3 @@
-// Wire format adapted from Bunny Loader's BitReader and BitWriter.
 using System;
 using System.Collections.Generic;
 using System.IO;

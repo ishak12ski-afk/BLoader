@@ -1,4 +1,3 @@
-// Split 1.3.8 • One-Shot encounter for desktop Terraria. Resources come from the local package.
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
@@ -47,7 +46,6 @@ public sealed class SnowBeacon : ModItem
     }
     public override void ModifyTooltips(List<TooltipLine> tooltips)
     {
-        // The beacon also works in pre-existing worlds without a stranded ship.
         tooltips.RemoveAll(line => line.Mod == "Terraria" && line.Name == "Tooltip1");
     }
     public override void AddRecipes()
@@ -74,7 +72,6 @@ public sealed class OneShotWorld : ModSystem
             NPC.AnyNPCs(NPCType<OneShot>()) || NPC.AnyNPCs(NPCType<OneShotIcePrison>())) return;
         Point ship = GetInstance<ShipSystem>().Origin;
         if (ship == Point.Zero || !WorldGen.InWorld(ship.X + 70, ship.Y + 67, 10)) return;
-        // The ship blueprint marks the prison at (70,65), two blocks above its deck.
         int x = ship.X + 70, y = ship.Y + 67;
         Vector2 bottom = new(x * 16 + 8, y * 16);
         Tile floor = Main.tile[x, y];
@@ -233,7 +230,6 @@ public sealed class OneShot : ModNPC
         NPC.ai[0] = next;
         NPC.netUpdate = true;
     }
-    // Try the predicted landing point on solid ground, then fall back to the player's current height.
     private void MoveNear(Player player, int distance, bool level = false, bool intro = false)
     {
         Vector2 goal = player.Center + (intro ? Vector2.Zero : player.velocity * 45 * MathHelper.Clamp(player.velocity.Length() / 10, .5f, 1.5f));

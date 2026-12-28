@@ -172,8 +172,6 @@ namespace Terraria.ModLoader
 
 namespace BunnyLoader.Interop
 {
-    // Preserve the mobile virtual slots, including calls to base, alongside the
-    // desktop SetChatButtons / OnChatButtonClicked(bool, ref string) overloads.
     public abstract class DialogueNPC : ModNPC
     {
         public virtual void RegisterChatButtons(NPCInteractionList interactions) { }
@@ -202,8 +200,6 @@ namespace BunnyLoader.Interop
         {
             var shop = GetShop(fullName);
             if (Main.dedServ) return;
-            // Match NPCLoader.OnChatButtonClicked, but accept an absolute shop
-            // name (e.g. a Guide button opening the Zoologist's inventory).
             Main.playerInventory = true;
             Main.stackSplit = 9999;
             Main.npcChatText = string.Empty;

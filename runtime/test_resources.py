@@ -1,4 +1,3 @@
-"""Check staging of mobile assets without loading the game or executing mod code."""
 from io import BytesIO
 import json
 from pathlib import Path

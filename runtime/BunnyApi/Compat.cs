@@ -1,5 +1,3 @@
-// Managed equivalents for Bunny's GameInterop, GameList and GameDictionary APIs.
-// See BUNNY-LOADER-NOTICE.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -46,7 +44,6 @@ public static class GameInterop
     public static string ClassNameOf(object obj) => Unwrap(obj)?.GetType().Name ?? "null";
 }
 
-// Wrap, never copy, desktop lists and dictionaries. Mutations must reach Terraria.
 public readonly struct GameList
 {
     private readonly IList list;

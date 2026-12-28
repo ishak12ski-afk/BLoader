@@ -1,7 +1,3 @@
-"""Build and load the Bunny source and binary probes together in a fresh tML profile.
-
-Run on Windows with python.exe -I -B -X utf8 runtime/test_api.py <tML folder> [--examples | --preview].
-"""
 import argparse
 import json
 from pathlib import Path
@@ -20,23 +16,20 @@ from runtime.tests import drop_fixture, mobile_fixture, source_fixture
 
 
 def stage_examples(inbox):
-    # Keep unrelated mods out of the server process. The same Split archive
-    # supplies either the converted DLL or the legacy preview assets.
     for name, expected in (('ExampleMod.bl', EXAMPLE_SHA256), ('Split.bl', split.PACKAGE_SHA256)):
         archive = ROOT / 'mods' / name
         if not archive.is_file() or archive.is_symlink():
             raise ValueError(f'Expected a local archive at {archive}')
         staged = inbox / name
         try:
-            staged.hardlink_to(archive)  # sync only reads packages
+            staged.hardlink_to(archive)
         except OSError:
-            shutil.copyfile(archive, staged)  # temporary folder on another volume
+            shutil.copyfile(archive, staged)
         if sync.digest(staged) != expected:
             raise ValueError(f'{name} does not match the expected test archive.')
 
 
 def stage_movement(inbox):
-    """Package the upstream C# fixtures without their mobile build outputs."""
     names = []
     for case in ('cscollide', 'csjump', 'csplayerhurt', 'csplayerupdate', 'csprojectile'):
         folder = ROOT / 'upstream-bunny-loader/tools/tests' / case
@@ -63,8 +56,6 @@ def run(install, temp, examples, preview=False, movement=False):
     if examples or preview:
         stage_examples(inbox)
         names.extend(['BLPCExample', 'Split'])
-    # check_server also verifies the Basic recipes and starter items. Require
-    # distinct markers so a preview build cannot pass the full DLL test.
     if examples:
         markers.extend(['build 041b152', 'Split DLL checks passed: 8 bosses,'])
     elif preview:
@@ -101,7 +92,7 @@ def run(install, temp, examples, preview=False, movement=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Build and load the Bunny source and binary probes together in a fresh tML profile.\n\nRun on Windows with python.exe -I -B -X utf8 runtime/test_api.py <tML folder> [--examples | --preview].\n')
     parser.add_argument('install', type=Path, help='Folder containing tModLoader.dll')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--examples', action='store_true', help='Require ExampleMod Basic and the converted Split DLL')

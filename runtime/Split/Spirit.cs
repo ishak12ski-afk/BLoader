@@ -1,5 +1,3 @@
-// tModLoader implementation of the Spirit encounter from Split 1.3.8 (Split Team / Mantovani).
-// Asset names, frame order, phase thresholds and attack timings follow the packaged mod.
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -41,7 +39,6 @@ internal static class SpiritArt
     }
     public static void DrawSpirit(SpriteBatch batch, NPC npc, int index, Vector2 screen, Color tint, bool glow)
     {
-        // Nine columns of ten frames. The cape is animated independently.
         if (npc.IsABestiaryIconDummy) index = 40 + (int)(Main.GlobalTimeWrappedHourly * 8) % 4;
         var rect = new Rectangle(index / 10 * 220, index % 10 * 160, 220, 160);
         var cape = new Rectangle(0, (int)(Main.GlobalTimeWrappedHourly * 12) % 5 * 160, 220, 160);
@@ -82,7 +79,6 @@ public sealed class SpiritWorld : ModSystem
     public override void LoadWorldData(TagCompound tag) => Downed = tag.ContainsKey("downedSpirit");
 }
 
-// The mobile vendor Twilight Walker isn't in this desktop subset.
 public sealed class SpiritShop : GlobalNPC
 {
     public override void ModifyShop(NPCShop shop)

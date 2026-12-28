@@ -46,8 +46,6 @@ internal static class ModDirectory
         return settings;
     }
 
-    // Follows Bunny Loader's LoadOrder.cpp: resolve UID before ID, then visit
-    // dependencies before executing the package.
     private static void LoadPackage(PackageEntry entry, List<PackageEntry> entries,
         List<PackageEntry> stack, GameSettings settings, StringBuilder log, string game, List<CSharpSession> sessions,
         List<Terraria.ModLoader.Mod> loadedMods)

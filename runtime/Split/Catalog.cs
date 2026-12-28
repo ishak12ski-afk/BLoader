@@ -1,4 +1,3 @@
-// PC item definitions for the local Split 1.3.8 package. Art and text stay in the archive.
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;

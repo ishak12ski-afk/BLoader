@@ -20,14 +20,11 @@ public static class DesktopWorld
         RecipeGroup.RegisterGroup(name, group);
         return group;
     }
-    // The storage list may be resized by recipe hooks. Enumerate a fresh array of
-    // the same Item instances so changing an ingredient still affects the recipe.
     public static GameArray<Item> Ingredients(ref Recipe recipe) => new(recipe.requiredItem.ToArray());
     public static Utils.TileActionAttempt CutTiles() => DelegateMethods.CutTiles;
     public static void Map(ModTile tile, Color color, DesktopOptional<LocalizedText> label,
         Func<string, int, int, string> format)
     {
-        // Only tML's two-argument overload supplies defaults for omitted names.
         var name = label.GetValueOrDefault() ?? LocalizedText.Empty;
         if (format == null) tile.AddMapEntry(color, name);
         else tile.AddMapEntry(color, name, format);

@@ -25,7 +25,6 @@ public static class DesktopWhipTags
         On_UniqueTagEffect.Reset();
     }
 
-    // Source mods pass desktop objects, converted proxies pass managed addresses.
     public static ref TagEffectStack TagEffectStack(Player player) => ref player.GetModPlayer<BunnyTagPlayer>().Stack;
     public static ref int MaxTagEffects(Player player) => ref player.GetModPlayer<BunnyTagPlayer>().Limit;
     public static ref float TagEffectDuration(Player player) => ref player.GetModPlayer<BunnyTagPlayer>().Duration;
@@ -50,8 +49,6 @@ public sealed class TagEffectStack
     {
         internal int Type;
         internal UniqueTagEffect Effect;
-        // Deadlines are measured in player updates. An idle stack doesn't
-        // need to visit every NPC slot every frame to decrement timers.
         internal readonly long[] Tags = new long[Main.maxNPCs], Procs = new long[Main.maxNPCs];
     }
 
@@ -156,7 +153,6 @@ public sealed class BunnyTagNpc : GlobalNPC
 {
     public override void SetDefaults(NPC npc)
     {
-        // Also runs on multiplayer clients, where OnSpawn is not called.
         if ((uint)npc.whoAmI >= Main.maxNPCs || Main.npc?[npc.whoAmI] != npc || Main.player == null) return;
         foreach (var player in Main.player)
             if (player is { active: true } && player.TryGetModPlayer<BunnyTagPlayer>(out var tags))
@@ -195,8 +191,6 @@ public sealed class BunnyTagProjectile : GlobalProjectile
             if (changes.Crit == true) modifiers.SetCrit();
             else if (changes.Crit == false) modifiers.DisableCrit();
         }
-        // tML dispatches ModProjectile.OnHitNPC before GlobalProjectile.OnHitNPC.
-        // The mod must already see its tag there to enable a first-hit proc.
         if (ItemType > 0) stack.TryApplyTagToNPC(ItemType, target);
     }
     public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)

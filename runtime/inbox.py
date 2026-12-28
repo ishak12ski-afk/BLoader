@@ -1,4 +1,3 @@
-"""Build .bl packages in a ModSources inbox without owning the user's Mods folder."""
 import argparse
 import json
 import os
@@ -45,7 +44,6 @@ def load_pending(project, name, key, package_sha, dest):
         if candidate.is_file() and digest(candidate) == record.get('sha'):
             record['candidate'] = candidate
             return record
-        # A crash may occur just after replacement and before state is saved.
         if not candidate.exists() and dest.is_file() and not dest.is_symlink() and digest(dest) == record.get('sha'):
             record['candidate'] = None
             return record
@@ -87,13 +85,11 @@ def find_api(mods):
     installed = mods / (binary.API + '.tmod')
     if installed.is_file():
         return installed
-    # Older, unrelated packages can have the same filename on Windows.
     release = mods / 'BLoader.tmod'
     if release.is_file():
         with release.open('rb') as stream:
             header = stream.read(5)
             if len(header) == 5 and header[:4] == b'TMOD' and header[4] < 128:
-                # Skip the version string, digest, signature and payload length.
                 stream.seek(header[4] + 20 + 256 + 4, os.SEEK_CUR)
                 expected = binary.API.encode('ascii')
                 if stream.read(len(expected) + 1) == bytes([len(expected)]) + expected:

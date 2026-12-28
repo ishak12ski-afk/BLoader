@@ -1,4 +1,3 @@
-"""Read Bunny manifests and resolve dependencies for both desktop importers."""
 import hashlib
 import json
 from pathlib import Path

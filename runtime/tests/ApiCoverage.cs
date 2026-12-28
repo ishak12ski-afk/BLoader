@@ -10,8 +10,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Mono.Cecil;
 
-// Top-level statements select this entry point instead of Converter.Main.
-// Read SDK dependencies in place so the tool needs no extra copies of Roslyn.
 AssemblyLoadContext.Default.Resolving += (context, name) => name.Name switch {
     "Microsoft.CodeAnalysis" or "Microsoft.CodeAnalysis.CSharp" =>
         context.LoadFromAssemblyPath(Path.Combine(args[0], name.Name + ".dll")),
@@ -22,7 +20,6 @@ Converter.MeasureSources(args[2], args[3] == "1", args[4..]);
 
 internal sealed partial class Converter
 {
-    // Match the IsDocumented filter in upstream-bunny-loader/tools/docs/ApiReference/Program.cs.
     private static bool IsDocumented(string name)
     {
         if (name.Contains(".Core.") || name.StartsWith("Terraria.ModLoader.Core")) return false;
@@ -34,8 +31,6 @@ internal sealed partial class Converter
     private static string DocName(string metadataName) =>
         Regex.Replace(metadataName.Replace('/', '.'), @"\x60[0-9]+", "");
 
-    // Upstream's Scan uses simple names without generic arity and counts
-    // nested delegates as members of their owner. Keep this slice separate.
     private static IEnumerable<string> DocumentedNames(SyntaxTree tree)
     {
         foreach (var node in tree.GetRoot().DescendantNodes().OfType<MemberDeclarationSyntax>()) {
@@ -75,7 +70,6 @@ internal sealed partial class Converter
             .ToArray();
         var proxies = Directory.Exists(generated) ? Directory.GetFiles(generated, "*.g.cs") : Array.Empty<string>();
         var trees = files.Concat(proxies).Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p), path: p)).ToArray();
-        // Create a declaration model only. Do not emit, run generators or process the mobile project.
         var model = CSharpCompilation.Create("BunnyLoader", trees);
         var errors = model.GetParseDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToArray();
         if (errors.Length > 0) throw new InvalidDataException($"{errors.Length} parser errors. {errors[0]}");

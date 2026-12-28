@@ -1,13 +1,9 @@
-// Desktop views over tML storage used by the Bunny projectile and asset APIs.
-// See BUNNY-LOADER-NOTICE.md. No native addresses or copied projectile state.
 using System;
 using BunnyLoader.Interop;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 
-// Bunny declares the projectile arrays in the global namespace. Its dynamic
-// arrays expose Length as a field, including in compiled mod instructions.
 public struct Float_FixedArray_3
 {
     public const int Length = 3;
@@ -18,7 +14,6 @@ public struct Float_FixedArray_3
         get
         {
             if ((uint)index >= Length) throw new IndexOutOfRangeException();
-            // A default fixed array is zero-initialized on mobile.
             values ??= new float[Length];
             return ref values[index];
         }
@@ -100,14 +95,12 @@ namespace ReLogic.Content
             return new AssetArray<T>(copy);
         }
 
-        // In ReLogic, Wait is a completion delegate rather than a method.
         public static void WaitForAsset(Asset<T> asset) => asset.Wait?.Invoke();
     }
 }
 
 namespace Terraria.GameContent
 {
-    // tML can resize TextureAssets during a reload. Cache only the accessors.
     public sealed class TextureAssetArray
     {
         private readonly Func<Asset<Texture2D>[]> read;
@@ -144,7 +137,6 @@ namespace Terraria.GameContent
             }
         }
 
-        // These static fields avoid a collision with the indexer's Item name.
         public static readonly TextureAssetArray ForTile = new(() => TextureAssets.Tile, i => Main.instance.LoadTiles(i));
         public static readonly TextureAssetArray ForItem = new(() => TextureAssets.Item, i => Main.instance.LoadItem(i));
         public static readonly TextureAssetArray ForProjectile = new(() => TextureAssets.Projectile, i => Main.instance.LoadProjectile(i));

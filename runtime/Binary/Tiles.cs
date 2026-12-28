@@ -34,7 +34,6 @@ internal sealed partial class Converter
         };
         if (helper != null) return BindTileHelper(ins, call, helper);
 
-        // The old methods still exist as internal tML members. Use their public equivalents.
         string name = call.Name switch {
             "active" => "HasTile", "inActive" => "IsActuated", "nactive" => "HasUnactuatedTile",
             "actuator" => "HasActuator", "halfBrick" => "IsHalfBlock",
@@ -71,8 +70,6 @@ internal sealed partial class Converter
         return true;
     }
 
-    // Desktop WorldGen has fewer optional arguments. Only remove known defaults,
-    // and disallow any alternate branch into the middle of their evaluation.
     private bool RewriteTileDefaults(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
         int remove;
@@ -91,7 +88,6 @@ internal sealed partial class Converter
                 remove = span = 2;
                 break;
             case "OreRunner" when call.Parameters.Count == 9:
-                // The desktop tile type is ushort, so require the caller's narrowing conversion too.
                 var load = end?.Previous?.Previous;
                 var init = load?.Previous;
                 var address = init?.Previous;

@@ -1,5 +1,3 @@
-// Desktop catalog for the item, NPC and buff sections of Bunny's CheatBridge.
-// See BUNNY-LOADER-NOTICE.md for attribution and licensing.
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
@@ -54,7 +52,6 @@ internal static class Catalog
         if (tab == Buffs)
             return BuffLoader.GetBuff(id)?.Mod.Name != "ModLoader";
 
-        // A segment depends on a parent and AI data which manual spawning cannot supply.
         if (!ContentSamples.NpcsByNetId.TryGetValue(id, out var npc) || npc.realLife >= 0
             || npc.ModNPC?.Mod.Name == "ModLoader" || id == NPCID.TargetDummy
             || (NPCID.Sets.NPCBestiaryDrawOffset.TryGetValue(id, out var draw) && draw.Hide))
@@ -130,7 +127,6 @@ internal static class Catalog
         int wanted = unique ? 1 : Math.Min(amount, 50);
         int spawned = 0;
         var source = player.GetSource_GiftOrReward();
-        // Alternate sides, checking the whole hitbox and leaving space around the player.
         for (int i = 0; i < 80 && spawned < wanted; ++i)
         {
             int side = (i % 2 == 0 ? 1 : -1) * player.direction;

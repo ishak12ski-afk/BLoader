@@ -56,8 +56,6 @@ internal sealed partial class Converter
         if (!p.HasNotNullableValueTypeConstraint || !uses.Any(t =>
             t is GenericInstanceType g && g.ElementType.FullName == ArrayName &&
             g.GenericArguments.Count == 1 && g.GenericArguments[0] == p)) return false;
-        // GameArray on PC can hold reference types. Never relax a constraint
-        // used for native memory access or calculations with the element size.
         return bodies.All(m => !m.IsPInvokeImpl && !m.ReturnType.IsPointer &&
             !m.Parameters.Any(a => a.ParameterType.IsPointer) && (!m.HasBody ||
             !m.Body.Variables.Any(v => v.VariableType.IsPointer || v.IsPinned) &&
@@ -65,8 +63,6 @@ internal sealed partial class Converter
                 Code.Cpblk or Code.Initblk or Code.Calli or Code.Conv_U or Code.Conv_I || i.Operand is PointerType)));
     }
 
-    // Change only optionals that would become illegal Nullable<class>. Preserve
-    // CLR Nullable for value types including vectors, colors and tile coordinates.
     private void AdaptReferences(MethodDefinition[] methods, MemberReference[] members)
     {
         var relaxed = new HashSet<GenericParameter>();
@@ -80,8 +76,6 @@ internal sealed partial class Converter
             foreach (var a in p.CustomAttributes.Where(a => a.AttributeType.FullName == "System.Runtime.CompilerServices.IsUnmanagedAttribute").ToArray())
                 p.CustomAttributes.Remove(a);
         }
-        // Iterator state machines capture GameArray<T> in fields and repeat
-        // the method's unmanaged constraint on their own type parameter.
         foreach (var t in mod.GetTypes().Where(t => t.HasGenericParameters))
             foreach (var p in t.GenericParameters)
                 if (ManagedArrayElement(p, t.Fields.Select(f => f.FieldType), t.Methods)) Relax(p);
@@ -160,8 +154,6 @@ internal sealed partial class Converter
                 ins.Operand = null;
                 return true;
             }
-            // The .NET 10 Span enumerator implements IDisposable. The .NET 8
-            // version has no resources and no Dispose method or interface slot.
             if (type.GetElementType().FullName is "System.Span`1/Enumerator" or "System.ReadOnlySpan`1/Enumerator" &&
                 next.FullName == "System.Void System.IDisposable::Dispose()" && !GraphicsBranchInto(body, ins.Next)) {
                 ins.OpCode = OpCodes.Pop;

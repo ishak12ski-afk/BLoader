@@ -10,8 +10,6 @@ namespace BunnyLoader.Interop
 {
     public static class DesktopDialogue
     {
-        // ShopHelper is a struct wrapper on mobile. Its converted receiver is a ref
-        // to the desktop instance. Keep the mutable report on that same instance.
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_currentHappiness")]
         private static extern ref string Happiness(ShopHelper self);
         public static string GetHappiness(ref ShopHelper self) => Happiness(self);
@@ -42,8 +40,6 @@ namespace BunnyLoader.Interop
         public delegate void hook_HateBiome(orig_HateBiome orig, ShopHelper self, string biome);
         public static event hook_HateBiome HateBiome;
 
-        // Every subscriber receives its own continuation, including the original
-        // AffectionLevel. A multicast invocation with the same orig would apply prices twice.
         internal static TOrig Chain<TOrig, THook>(TOrig original, THook hooks, Func<THook, TOrig, TOrig> wrap)
             where TOrig : Delegate where THook : Delegate
         {
@@ -120,8 +116,6 @@ namespace BunnyLoader.Interop
     }
 }
 
-// Mobile carries the displayed text on a GUI instance. Keep it separate from
-// Main.npcChatText so a display-only hook doesn't mutate the next input string.
 public readonly struct GUINPCDialogue
 {
     internal sealed class State
@@ -200,8 +194,6 @@ public static class On_GUINPCDialogue
         try {
             orig(game);
         } finally {
-            // Vanilla processes the chat buttons inside the draw call. Never undo
-            // a new message, a closed conversation or a shop opened there.
             if (ReferenceEquals(Main.npcChatText, visible)) Main.npcChatText = source;
         }
     }

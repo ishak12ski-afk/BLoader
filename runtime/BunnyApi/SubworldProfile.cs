@@ -4,8 +4,6 @@ using System.Linq;
 
 namespace BlpcBunnyApi;
 
-// SubworldLibrary saves the active world and player when switching. Only
-// opt into travel for a fresh, disposable profile, never the launcher's profile.
 internal sealed class SubworldProfile
 {
     private readonly string worlds, players;
@@ -47,7 +45,6 @@ internal sealed class SubworldProfile
                 !playerFile.EndsWith(".plr", StringComparison.OrdinalIgnoreCase) || !Plain(playerFile)) return false;
             string folder = Path.Combine(worlds, worldId.ToString());
             if (worldId == Guid.Empty || (Directory.Exists(folder) && !Plain(folder))) return false;
-            // Non-persistent subworlds can exist solely in memory, with no .wld file yet.
             string subworld = Path.Combine(folder, fileName + ".wld");
             if (File.Exists(subworld) && !Plain(subworld)) return false;
             return entering

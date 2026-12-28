@@ -32,8 +32,6 @@ public sealed class MapCheck : ModSystem
             }
         }
         Mod.Logger.Info($"Map entries checked {count}, missing {missing}");
-        // Dedicated servers skip FinishSetup. Exercise its client branch in
-        // this disposable process with an in-memory legend and no graphics.
         var legend = typeof(Lang).GetField("_mapLegendCache", all | BindingFlags.Static);
         var previous = legend.GetValue(null);
         if (previous == null)

@@ -5,7 +5,6 @@ using Mono.Cecil.Cil;
 
 internal sealed partial class Converter
 {
-    // Record the original TypeRef before both Item and ChestItem become desktop Item.
     private readonly HashSet<TypeReference> chestItemTypes = new();
 
     private bool UseInventoryBridge(Instruction ins, string name)
@@ -56,8 +55,6 @@ internal sealed partial class Converter
             return tail?.OpCode == OpCodes.Ldc_I4_0 && tail.Previous?.OpCode == OpCodes.Ldc_I4_0 &&
                 IsSoundExpression(body, new HashSet<Instruction> { tail, ins });
         if (name == "ItemDefaultToMusicBox") {
-            // The single-int overload can be a mobile style. Only treat it as a
-            // tile id when this ModItem registers that same tile at frame zero.
             string tile = RegisteredType(tail, "TileType");
             if (tile == null || !IsSoundExpression(body, new HashSet<Instruction> { ins })) return false;
             var item = body.Method.DeclaringType;
@@ -71,8 +68,6 @@ internal sealed partial class Converter
         }
         if (name != "ItemNewItem") return true;
 
-        // No ownership transfer exists in the PC overload. Match the explicit
-        // None constant before the optional velocity, delegate and broadcast flag.
         var expression = new HashSet<Instruction> { ins };
         if (call.Parameters.Count == 9) {
             if (tail?.OpCode.Code is not (Code.Ldc_I4_0 or Code.Ldc_I4_1)) return false;

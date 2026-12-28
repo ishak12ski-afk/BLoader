@@ -1,4 +1,3 @@
-"""Source adapter unit tests. Never execute code taken from Bunny archives."""
 from pathlib import Path
 import sys
 import unittest

@@ -49,7 +49,6 @@ public sealed class SplitSystem : ModSystem
 
 public sealed class SplitLoot : GlobalNPC
 {
-    // Extra PC drop sources until the mobile world's full generation and vendors are available.
     public override void ModifyNPCLoot(NPC npc, NPCLoot loot)
     {
         if (npc.type == NPCID.IceSlime || npc.type == NPCID.ZombieEskimo)

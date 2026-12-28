@@ -1,4 +1,3 @@
-"""Port the reviewed subset of Bunny Loader ExampleMod to desktop tModLoader."""
 
 import hashlib
 import io
@@ -10,7 +9,6 @@ from zipfile import ZipFile
 
 PACKAGE_SHA256 = "108a3b650b0ee7d13a244f35eee49620f090ea2c681f081dd53ef9b6a44b31f6"
 MOD_ID = "BLPCExample"
-# Only these sources and their textures are used. No nested .bl files or binaries.
 CONTENT = (
     "Dusts/Sparkle", "Items/ExampleItem",
     "Items/Weapons/ExampleSword", "Items/Weapons/Melee/ExampleMeleeWeapon",
@@ -34,7 +32,6 @@ EXTRA_TEXTURES = (
 
 
 def adapt(name, code):
-    # Use a distinct ID to avoid collisions with the original Workshop mod.
     code = code.replace("ExampleMod", MOD_ID)
     if name == "Tiles/Furniture/ExampleWorkbench":
         code = code.replace("TileID.Sets.RoomNeeds.CountsAsTable[Type] = true;",
@@ -43,7 +40,6 @@ def adapt(name, code):
         for stat, kind in [("melee", "Melee"), ("ranged", "Ranged"), ("magic", "Magic"), ("minion", "Summon")]:
             code = code.replace(f"player.{stat}Damage", f"player.GetDamage(DamageClass.{kind})")
     elif name == "Projectiles/ExampleBullet":
-        # The 1.4.5 drawing hook takes a player. Use normal rendering on 1.4.4.
         code = code[:code.index("    public override bool PreDraw(")] + code[code.index("    public override void OnKill("):]
     elif name == "Items/Tools/ExamplePickaxe":
         code = code.replace("DustType<ExampleCustomDrawDust>", "DustType<Sparkle>")

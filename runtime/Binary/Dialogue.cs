@@ -8,8 +8,6 @@ internal sealed partial class Converter
     private const string DialogueBridge = "BunnyLoader.Interop.DesktopDialogue";
     private const string DialogueActions = "BunnyLoader.Interop.DesktopInteractions";
 
-    // Keep references to ModNPC and GlobalNPC in signatures intact. Only classes
-    // that override a mobile button hook need another base in their inheritance chain.
     private void AdaptDialogueTypes()
     {
         var roots = new System.Collections.Generic.Dictionary<TypeDefinition, TypeDefinition>();
@@ -79,8 +77,6 @@ internal sealed partial class Converter
         "LoveNPC" or "LikeNPC" or "DislikeNPC" or "HateNPC" or
         "LoveBiome" or "LikeBiome" or "DislikeBiome" or "HateBiome";
 
-    // Keep events such as ProcessMood on TerrariaHooks. Only the eight mobile
-    // relationship events need new delegate types and a target on the API assembly.
     private static string DialogueName(string name)
     {
         const string prefix = ShopEvents + "/";

@@ -1,4 +1,3 @@
-"""Sync trusted Bunny packages to BLPC's own tModLoader profile before playing."""
 import json
 import os
 from pathlib import Path
@@ -56,8 +55,6 @@ def discover(folder, report, *, split_preview=False):
 
 
 def input_stamp(install, folder):
-    # Use metadata on the normal launch path. Only changed installations need
-    # to open packages and compute content hashes for the build cache.
     files = [install / 'tModLoader.dll', ROOT / 'blpc.py', ROOT / 'example_basic.py',
              ROOT / 'example/Starter.cs', ROOT / 'ModSources/BlpcBunnyApi' / 'BUNNY-LOADER-NOTICE.md']
     files += [p for p in (ROOT / 'runtime').rglob('*')
@@ -213,7 +210,6 @@ def sync(install, profile, folder, scanner, report, *, split_preview=False):
 
         if not any(p.api and p.target in ready for p in packages):
             ready.pop(binary.API, None)
-        # Never publish a mix of two different sets of packages.
         if stamp != fingerprint(input_stamp(install, folder), split_preview):
             raise ValueError('Files changed during import. Please retry.')
         for name, info in ready.items():

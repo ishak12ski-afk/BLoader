@@ -1,5 +1,3 @@
-// Single-player adaptation of Bunny Loader's app/src/main/cpp/menu/Powers.cpp.
-// See BUNNY-LOADER-NOTICE.md for attribution and licensing.
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -110,7 +108,6 @@ public sealed class Powers : ModPlayer
             Player.maxTurrets = Math.Max(999, Player.maxTurrets);
         }
 
-        // Like Bunny, protect the first landing if flight is switched off in midair.
         if (On(Power.Fly))
             landingGrace = 10;
         if (On(Power.NoFall) || On(Power.Jump) || landingGrace > 0)
@@ -133,7 +130,6 @@ public sealed class Powers : ModPlayer
     {
         if (!Local || !On(Power.Fly) || Player.dead || Player.mount.Active)
             return;
-        // Leave tile collision, world bounds and teleports to Terraria.
         int x = (Player.controlRight ? 1 : 0) - (Player.controlLeft ? 1 : 0);
         int y = (Player.controlDown ? 1 : 0) - (Player.controlUp || Player.controlJump ? 1 : 0);
         Player.velocity.X = x * 10f;

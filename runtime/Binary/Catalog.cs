@@ -39,7 +39,6 @@ internal sealed partial class Converter
                 return false;
             bridge = CatalogBridge("Info", call.ReturnType.FullName, owner.FullName + "&");
         } else if (owner.FullName == "Terraria.ID.ContentSamples" && call.Name == "get_NpcsByNetId") {
-            // Only copy a read. Never let a write to the temporary appear to update the registry.
             if (call.HasParameters || call.ReturnType.FullName != "BunnyLoader.Interop.GameObject&" ||
                 ins.Next?.OpCode.Code != Code.Ldobj || ins.Next.Operand is not TypeReference value ||
                 value.FullName != "BunnyLoader.Interop.GameObject") return false;
@@ -89,8 +88,6 @@ internal sealed partial class Converter
         return true;
     }
 
-    // Split builds this dictionary through reflection. The corresponding vanilla tags on
-    // desktop are public fields. Add them at the original lookup, keeping its property walk.
     private bool RewriteCatalogPattern(MethodBody body)
     {
         var method = body.Method;

@@ -1,4 +1,3 @@
-"""Test all enabled BLPC mods together, or a subset of IDs including their dependencies."""
 import argparse
 import json
 from pathlib import Path
@@ -42,7 +41,7 @@ def stage(profile, temp, selected):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Test all enabled BLPC mods together, or a subset of IDs including their dependencies.')
     parser.add_argument('install', type=Path, help='Folder containing tModLoader.dll')
     parser.add_argument('ids', nargs='*', help='Optional subset of enabled IDs. List dependencies too.')
     parser.add_argument('--profile', type=Path, default=ROOT / 'BLPC-Profile')

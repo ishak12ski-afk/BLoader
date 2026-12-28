@@ -1,4 +1,3 @@
-"""Build the desktop subset from a supplied Split 1.3.8 archive. Never load Split.dll."""
 import hashlib
 from pathlib import Path, PurePosixPath
 import shutil

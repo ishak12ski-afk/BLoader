@@ -1,4 +1,3 @@
-// Managed equivalent of Bunny's mutable 1.4.5 whip effects and their hit callbacks.
 using System;
 using BunnyLoader.Interop;
 using Terraria.ID;
@@ -14,8 +13,6 @@ public struct TagDamageChanges
     public static TagDamageChanges None => new() { TotalDamageMultiplier = 1 };
 }
 
-// Copies of either proxy, including those held by a mod's hook closures, must
-// refer to the very same effect registered for the item.
 internal sealed class WhipValues
 {
     public int TagDuration = 240;
@@ -51,8 +48,6 @@ public readonly struct WhipTagEffect : IGameObject, IEquatable<WhipTagEffect>
     public ref int CritChance => ref Values.CritChance;
     public ref int TagDamage => ref Values.TagDamage;
 
-    // Bunny tags don't have a Terraria.BuffID. tML's blanket tag immunity is
-    // separate from immunity to regular debuffs (including on many bosses).
     public bool CanApplyTagToNPC(int type) => (uint)type < NPCID.Sets.ImmuneToAllBuffs.Length &&
         !NPCID.Sets.ImmuneToAllBuffs[type];
 
@@ -110,8 +105,6 @@ public readonly struct UniqueTagEffect : IGameObject, IEquatable<UniqueTagEffect
         On_UniqueTagEffect.Proc(this, owner, projectile, target, damage);
 }
 
-// Construct the hook chain only on subscription changes. As in Bunny, each
-// hook can forward, modify the arguments, or suppress the original behavior.
 public static class On_WhipTagEffect
 {
     public delegate void orig_ModifyTaggedHit(WhipTagEffect self, Player owner, Projectile projectile, NPC target, ref TagDamageChanges changes);
@@ -174,7 +167,6 @@ public static class On_UniqueTagEffect
     internal static void Reset() { modifiers = null; tagged = null; procs = null; Refresh(); }
     private static void Refresh()
     {
-        // The base effect has no proc or post-hit behavior until a mod adds it.
         Modify = (UniqueTagEffect s, Player p, Projectile shot, NPC n, ref TagDamageChanges c) => { };
         Tagged = (s, p, shot, n, d) => { };
         Proc = (s, p, shot, n, d) => false;

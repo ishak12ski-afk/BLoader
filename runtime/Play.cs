@@ -11,7 +11,6 @@ internal static class Play
 {
     private static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
 
-    // Keep the winexe subsystem so that --sync never opens even a transient window.
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AllocConsole();
 
@@ -24,7 +23,7 @@ internal static class Play
         {
             if (!silent)
             {
-                if (!AllocConsole() && Marshal.GetLastWin32Error() != 5) // Already attached
+                if (!AllocConsole() && Marshal.GetLastWin32Error() != 5)
                     return 1;
                 Console.OutputEncoding = new UTF8Encoding(false);
                 Console.Title = "BLPC | Terraria";
@@ -132,7 +131,6 @@ internal static class Play
                 log(line);
             }
             process.WaitForExit();
-            // Python also returns 2 if it cannot open the script. Never offer stale mods then.
             if (process.ExitCode == 2 && reported)
                 return 2;
             return process.ExitCode == 0 ? 0 : 1;

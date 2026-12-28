@@ -9,8 +9,6 @@ using Loader = Terraria.ModLoader.ModLoader;
 
 namespace BlpcBunnyApi;
 
-// This component belongs only to the editable ModSources project. A server,
-// workshop mod or standalone API without the local tools does not run imports.
 [Autoload(Side = ModSide.Client)]
 public sealed class LocalInbox : ModSystem
 {

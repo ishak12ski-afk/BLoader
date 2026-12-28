@@ -19,7 +19,6 @@ internal sealed partial class Converter
         return null;
     }
 
-    // Mobile getter returns a ref. A copy is safe for a value read or dereferencing a PC object.
     private bool CanReadCopy(Instruction ins, TypeReference type)
     {
         if (ins.Next == null) return false;
@@ -33,7 +32,6 @@ internal sealed partial class Converter
     {
         var direct = field.Resolve();
         if (direct != null && direct.IsPublic) return true;
-        // FNA exposes color channels and tML exposes several tile settings as properties.
         bool write = ins.OpCode.Code is Code.Stfld or Code.Stsfld;
         if (!write && ins.OpCode.Code is not (Code.Ldfld or Code.Ldsfld)) return false;
         bool isStatic = ins.OpCode.Code is Code.Stsfld or Code.Ldsfld;

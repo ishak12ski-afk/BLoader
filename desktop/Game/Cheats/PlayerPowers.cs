@@ -1,4 +1,3 @@
-// Desktop adaptation of the player powers in Bunny Loader's Powers.cpp.
 using System;
 using System.Collections.Generic;
 using System.Reflection;

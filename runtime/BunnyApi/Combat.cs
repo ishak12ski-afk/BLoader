@@ -3,8 +3,6 @@ using Terraria;
 
 namespace BunnyLoader.Interop;
 
-// On this desktop build both legacy NPC overloads forward to the HitInfo
-// overloads. Hooking just those endpoints keeps each hit visible exactly once.
 public static class DesktopCombat
 {
     public delegate int orig_StrikeNPC(NPC npc, int damage, float knockback, int direction, bool crit, bool fromNet, int owner);
@@ -64,8 +62,6 @@ public static class DesktopCombat
     private static int DispatchStrike(On_NPC.orig_StrikeNPC_HitInfo_bool_bool orig, NPC npc,
         NPC.HitInfo hit, bool fromNet, bool noPlayerInteraction)
     {
-        // HitInfo already contains final damage. Keep SourceDamage, DamageType,
-        // InstantKill and other desktop data intact when a hook forwards a hit.
         int Forward(NPC target, int damage, float knockback, int direction, bool crit, bool network, int owner)
         {
             var adjusted = hit;
@@ -78,8 +74,6 @@ public static class DesktopCombat
             return orig(target, adjusted, network, noPlayerInteraction || explicitOwner);
         }
 
-        // tML has no separate StrikeNPC_Inner. Nest those callbacks immediately
-        // around orig, inside the outer chain. A hook may omit orig entirely.
         orig_StrikeNPC_Inner inner = Forward;
         if (innerStrikes is {} inside)
             foreach (hook_StrikeNPC_Inner hook in inside.GetInvocationList()) {
@@ -92,8 +86,6 @@ public static class DesktopCombat
                 var next = outer;
                 outer = (n, d, k, dir, c, net, p) => hook(next, n, d, k, dir, c, net, p);
             }
-        // The desktop endpoint has no attacker id. Preserve its interaction
-        // policy unless a hook provides an explicit player index.
         return outer(npc, hit.Damage, hit.Knockback, hit.HitDirection, hit.Crit, fromNet, -1);
     }
 

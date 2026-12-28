@@ -31,7 +31,6 @@ public sealed class PhysicsCheck : ModSystem
         Mod.Logger.Info($"Physics collision y={body.y}, vy={body.vy}, items={items.Length}");
         if (!(Math.Abs(body.y - 104) < 1 && Math.Abs(body.vy) < 1))
             throw new InvalidOperationException("Floor collision");
-        // Exercise the non-public desktop mining overloads with a disposable tile.
         Main.maxTilesX = 4200;
         Main.maxTilesY = 1200;
         WorldGen.clearWorld();

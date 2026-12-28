@@ -1,4 +1,3 @@
-"""Check disposable subworld paths with local .NET only. Does not load tML or any mods."""
 from pathlib import Path
 import sys
 import tempfile

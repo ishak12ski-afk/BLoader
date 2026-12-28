@@ -10,7 +10,6 @@ using Terraria.ModLoader;
 
 namespace Terraria
 {
-    // The converter currently accepts only unreserved drops.
     public enum NewItemOwnership
     {
         None = 0,
@@ -54,8 +53,6 @@ namespace BunnyLoader.Interop
 
     public static partial class DesktopEntities
     {
-        // A chest slot is a value on mobile. A move followed by TurnToAir on
-        // the old slot must leave the destination item and mod data intact.
         public static Item ReadChestSlot(ref Item slot) => slot?.Clone() ?? new Item();
         public static void WriteChestSlot(ref Item slot, Item value) => slot = value?.Clone() ?? new Item();
         public static short ReadChestType(ref Item slot) => unchecked((short)(slot?.type ?? 0));
@@ -85,7 +82,6 @@ namespace BunnyLoader.Interop
         public static void ChestAssign(Chest chest)
         {
             ArgumentNullException.ThrowIfNull(chest);
-            // An existing chest is already the live object in Main.chest.
             if (Array.IndexOf(Main.chest, chest) >= 0) return;
             if (!chestIndices.TryGetValue(chest, out var address) || (uint)address.Index >= Main.chest.Length ||
                 Main.chest[address.Index] != null) throw new InvalidOperationException("No free chest slot for this chest");

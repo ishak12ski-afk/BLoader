@@ -1,10 +1,7 @@
-"""Desktop adapters for the four single-script MIT examples in Bunny Loader samples/."""
 
 from hashlib import sha256
 
 
-# SHA-256 of content/main.js after normalizing UTF-8 BOM, newlines and outer whitespace.
-# Never evaluate JavaScript or copy source code supplied by a v2 package into the build.
 _ADAPTERS = {
     "dobrodedano": (
         "b6e41329366293c674c5e6d66e91c7c1552875c3af001e7727978dc7b738c6e9",

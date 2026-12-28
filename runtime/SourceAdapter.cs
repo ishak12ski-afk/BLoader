@@ -7,8 +7,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
-// Resolve the receiver against tML before mapping mobile names. No package
-// assembly, generator, analyzer or project file is loaded or executed.
 var trees = Directory.GetFiles(args[0], "*.cs", SearchOption.AllDirectories)
     .Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p), path:p)).ToArray();
 var refs = args.Skip(1).Select(p => MetadataReference.CreateFromFile(p));

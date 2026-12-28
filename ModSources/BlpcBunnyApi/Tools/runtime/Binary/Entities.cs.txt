@@ -9,8 +9,6 @@ internal sealed partial class Converter
         if (call.HasGenericParameters || call is GenericInstanceMethod ||
             ins.Previous?.OpCode.OpCodeType == OpCodeType.Prefix) return false;
         if (ins.OpCode == OpCodes.Ldftn) {
-            // After removing the mobile Main box the delegate target is already the
-            // desktop instance. These methods have the same signature on both sides.
             if (owner.FullName == "Terraria.Main" && call.HasThis && call.Name is "LoadItem" or "LoadProjectile") {
                 var load = owner.Methods.FirstOrDefault(m => m.IsPublic && !m.IsStatic && Matches(m, call));
                 if (load == null) return false;
@@ -34,7 +32,6 @@ internal sealed partial class Converter
         if (owner.Name == "Main" && call.Name is "get_dayRate" or "get_rainTime")
             return RewriteWorldTiming(body, ins, call);
 
-        // WorldItem.inner is the same desktop Item, including the managed address.
         if (owner.Name == "Item" && call.Name == "get_inner" && call.HasThis && !call.HasParameters &&
             call.ReturnType.FullName == "Terraria.Item&" && CanReadCopy(ins, owner)) {
             ins.OpCode = OpCodes.Nop;
@@ -90,8 +87,6 @@ internal sealed partial class Converter
         if (bridge == null) return false;
         if (!ValidateInventoryCall(body, ins, call, name)) return false;
 
-        // These mobile 1.4.5 options have no equivalent in this desktop backend.
-        // Only accept a literal default immediately before a single-entry call.
         if (name is "PlayerCancelAllJumpVisualEffects" or "PlayerRotatedRelativePoint" or "PlayerCloseSign" or "MainNewText" or "ProjectileExplodeTiles") {
             if (ins.Previous?.OpCode != OpCodes.Ldc_I4_0 || body.Instructions.Any(i => i.Operand == ins ||
                 i.Operand is Instruction[] jumps && jumps.Contains(ins)) || body.ExceptionHandlers.Any(h =>

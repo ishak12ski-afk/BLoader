@@ -1,4 +1,3 @@
-"""Run the C# source adapter with the runtime policy inherited from Steam tML."""
 import argparse
 import json
 import os
@@ -45,7 +44,7 @@ def check(install, sdk):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Run the C# source adapter with the runtime policy inherited from Steam tML.')
     parser.add_argument('install', type=Path)
     install = parser.parse_args().install.resolve()
     sdks = list(binary.installed_sdks(binary._dotnet()))

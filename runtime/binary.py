@@ -1,4 +1,3 @@
-"""Build the managed Bunny API and port supported v3 DLLs using the local .NET tools."""
 import json
 import os
 from pathlib import Path
@@ -13,10 +12,8 @@ CONVERTER = sorted((ROOT / 'runtime/Binary').glob('*.cs'))
 
 
 def localize_controls(source: Path):
-    """Expose Bunny touch labels to desktop ModKeybind and keep the mobile keys intact."""
     suffix = f'Mods.{source.name}.TouchButtons.hjson'
     for path in (source / 'Localization').rglob(f'*{suffix}'):
-        # tML accepts lang/Mods.Name.* and lang_Mods.Name.*.
         if not path.is_file() or (path.name != suffix and not path.name.endswith('_' + suffix)):
             continue
         desktop = path.with_name(path.name.removesuffix('TouchButtons.hjson') + 'Keybinds.hjson')
@@ -47,8 +44,6 @@ def _reference_pack(root, major):
 
 
 def installed_sdks(root):
-    # A newer SDK can compile for the game's older runtime. Roslyn itself
-    # must run against its own framework and have a compatible host installed.
     if not (root / 'dotnet.exe').is_file():
         return
     for sdk in _stable(root / 'sdk'):
@@ -82,8 +77,6 @@ def framework_refs(major, install=None):
     if pack:
         return sorted(pack.glob('*.dll'))
     if install is not None and major == 8:
-        # A machine with only SDK 9/10 may have no .NET 8 targeting pack.
-        # Select only managed assemblies listed by tML's own runtime.
         for runtime in _stable(install / 'dotnet/shared/Microsoft.NETCore.App', 8):
             try:
                 deps = json.loads((runtime / 'Microsoft.NETCore.App.deps.json').read_text('utf-8-sig'))
@@ -99,8 +92,6 @@ def framework_refs(major, install=None):
 
 
 def run(args, cwd):
-    # Steam sets DOTNET_ROLL_FORWARD=Disable for tML. Override it only
-    # for our system SDK processes, including csc and the source adapter.
     if Path(args[0]) == _dotnet() / 'dotnet.exe':
         args = [args[0], '--roll-forward', 'LatestPatch', *args[1:]]
     result = subprocess.run([str(a) for a in args], cwd=cwd, creationflags=subprocess.CREATE_NO_WINDOW,
@@ -114,11 +105,8 @@ def run(args, cwd):
 
 def compile_cs(output: Path, sources: list[Path], references: list[Path], *, executable=False,
                install=None, sdk=None):
-    # Invoke Roslyn directly. No NuGet, restore, MSBuild targets or project files from mods.
     root = _dotnet()
     sdk = sdk or select_sdk()
-    # tML loads the API and runs Convert.dll on its bundled .NET 8.
-    # Standalone tools and synthetic mobile fixtures use the SDK's own runtime.
     target = 8 if install is not None else _version(sdk)[0]
     compiler = sdk / 'Roslyn/bincore/csc.dll'
     kind = 'exe' if executable else 'library'
@@ -164,7 +152,6 @@ def tool(install, work):
 def convert(install, work, source, data, report):
     runner = tool(install, work)
     api = prepare_api(install, work) / (API + '.dll')
-    # Keep mobile code outside the source tree. Only the converted assembly goes into the .tmod.
     original = work / (source.name + '.mobile')
     with original.open('xb') as output:
         shutil.copyfileobj(data, output)

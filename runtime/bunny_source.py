@@ -1,8 +1,3 @@
-"""Adapt known Bunny v3 C# forms before tModLoader compiles the sources.
-
-This is a lexical adapter. Keep unknown APIs visible to the compiler instead of
-silently dropping hook bodies or substituting fake game state.
-"""
 import re
 
 
@@ -11,7 +6,6 @@ _QUOTE = re.compile(r'''(\$+@?|@\$?)?("""+|"|')''')
 
 
 def _mask(text, interpolations=None):
-    """Hide literals, comments and directive lines without changing offsets."""
     def end_token(start, depth=0):
         if depth > 64:
             return len(text)
@@ -99,7 +93,6 @@ _DAMAGE = {'melee': 'Melee', 'ranged': 'Ranged', 'magic': 'Magic', 'minion': 'Su
 
 
 def _methods(code):
-    """Find overrides only in their immediate containing class."""
     stack, closes = [], {}
     classes = {m.end() - 1: m for m in _CLASS.finditer(code)}
     for brace in re.finditer('[{}]', code):
@@ -157,7 +150,6 @@ def _drawing(base, name, args, body, raw, offset):
         rules.append((rf'\b{shot}\.GetDefaultDrawData\(\s*{player}\s*,', f'global::Terraria.BunnyMovement.DefaultDraw({shot},'))
     changes = list(_replacements(body, rules))
     remaining = _apply(body, changes)
-    # Preserve the signature if we cannot map a use of the mobile player argument.
     if re.search(rf'\b{player}\b', remaining) or re.search(r'\$@?"', raw):
         return args, []
     del params[index]
@@ -275,7 +267,6 @@ _ENTITY_RULES = [
 
 
 def adapt_source(text: str) -> str:
-    """Translate recognized mobile hooks and member accesses in C# source."""
     if not isinstance(text, str):
         raise TypeError('Expected C# source text')
     code = _mask(text)
@@ -291,8 +282,6 @@ def adapt_source(text: str) -> str:
         edits.extend(_jump_edits(masked))
         for start, end in expressions:
             edits.extend(_jump_edits(_mask(result[start:end]), start))
-    # Bunny exposes Color from Graphics. Files using only that namespace need
-    # a local alias on desktop, even when the type never appears fully qualified.
     graphics = re.search(r'(?m)^[ \t]*(?:global\s+)?using\s+Microsoft\.Xna\.Framework\.Graphics\s*;', code)
     if (graphics and re.search(r'(?<![\w.])Color\b', code)
             and not re.search(r'\busing\s+(?:Microsoft\.Xna\.Framework\s*;|Color\s*=)|\b(?:class|struct|enum)\s+Color\b', code)):

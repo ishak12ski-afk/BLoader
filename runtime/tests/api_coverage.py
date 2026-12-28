@@ -1,8 +1,3 @@
-"""Compare the public names in local BunnyLoader C# sources with the current PC converter.
-
-Run python -I -B -X utf8 runtime/tests/api_coverage.py <tML folder> [--list-missing].
-Requires SDK 10 or newer for C# 14 parsing. Compiles no mobile code.
-"""
 import argparse
 from pathlib import Path
 import sys
@@ -23,7 +18,6 @@ def inspect(install, work, missing):
         raise ValueError('Mono.Cecil.dll was not found in the supplied tModLoader directory.')
     api = binary.prepare_api(install, work) / (binary.API + '.dll')
     tool = work / 'ApiCoverage.dll'
-    # Compile into the same assembly as Converter to use its exact DesktopName rules.
     refs = [*binary.framework_refs(major), cecil, roslyn / 'Microsoft.CodeAnalysis.dll',
             roslyn / 'Microsoft.CodeAnalysis.CSharp.dll']
     binary.run([dotnet / 'dotnet.exe', roslyn / 'csc.dll', '-nostdlib+', '-noconfig', '-nologo',
@@ -45,7 +39,7 @@ def inspect(install, work, missing):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Compare the public names in local BunnyLoader C# sources with the current PC converter.\n\nRun python -I -B -X utf8 runtime/tests/api_coverage.py <tML folder> [--list-missing].\nRequires SDK 10 or newer for C# 14 parsing. Compiles no mobile code.\n')
     parser.add_argument('install', type=Path, help='Folder containing tModLoader.dll')
     parser.add_argument('--list-missing', action='store_true', help='Print unmatched type names')
     args = parser.parse_args()

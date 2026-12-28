@@ -43,8 +43,6 @@ namespace Terraria.ModLoader
 {
     public class ModTouchButton : BunnyLoader.Interop.DesktopKeybind
     {
-        // A touch action has no default key on Android. tML needs a nonempty
-        // binding even on a dedicated server. All of these are remappable.
         internal ModTouchButton(Mod mod, string name) : base(mod, name, name switch {
             "SecondaryAction" => "Mouse2",
             "ArmorAction" => nameof(Keys.V),

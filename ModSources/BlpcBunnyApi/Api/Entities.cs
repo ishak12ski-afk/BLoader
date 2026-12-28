@@ -9,8 +9,6 @@ using Terraria.ModLoader;
 
 namespace BunnyLoader.Interop;
 
-// A Bunny struct receiver arrives as a managed reference to its desktop object.
-// The converter accepts extra mobile options only when their defaults are known.
 public static partial class DesktopEntities
 {
     public static Item ItemNew(int type, ItemVariant variant)
@@ -55,7 +53,6 @@ public static partial class DesktopEntities
         main.PrepareDrawnEntityDrawing(entity, shader, null);
     public static IPlayerResourcesDisplaySet MainActivePlayerResourcesSet() => Main.ResourceSetsManager?.ActiveSet;
 
-    // Terraria's desktop iterators are ref structs. Bunny exposes lazy IEnumerable<T>.
     public static IEnumerable<Item> MainActiveItems()
     {
         var items = Main.item;
@@ -88,7 +85,6 @@ public static partial class DesktopEntities
         int minX, int maxX, int minY, int maxY, bool walls, bool option) =>
         projectile.ExplodeTiles(center, radius, minX, maxX, minY, maxY, walls);
 
-    // Method groups passed as delegates also need actual managed methods.
     public static bool Is<T>(GameObject obj) where T : class => obj.ManagedValue is T;
     public static T From<T>(GameObject obj) where T : class => (T)obj.ManagedValue;
 }

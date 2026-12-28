@@ -15,7 +15,6 @@ if ($LASTEXITCODE -ne 0) {
     throw "BLPC build failed with exit code $LASTEXITCODE."
 }
 
-# Match Terraria.exe's IMAGE_FILE_LARGE_ADDRESS_AWARE flag for the x86 host.
 $image = [System.IO.File]::Open($output, 'Open', 'ReadWrite')
 try {
     $reader = [System.IO.BinaryReader]::new($image)

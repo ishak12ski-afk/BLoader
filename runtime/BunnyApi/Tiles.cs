@@ -6,15 +6,11 @@ namespace BunnyLoader.Interop;
 
 public static class DesktopTiles
 {
-    // Bunny exposes a ref indexer backed by 32 reusable handles per thread.
-    // A tML Tile is itself a handle. Its properties still write to the live map.
     [ThreadStatic] private static Tile[] slots;
     [ThreadStatic] private static int slot;
 
     public static ref Tile At(ref Tilemap map, int x, int y)
     {
-        // Preserve the desktop bounds check. default(Tile) aliases the origin,
-        // so returning it as a writable out-of-world tile would corrupt (0, 0).
         return ref Writable(map[x, y]);
     }
 
@@ -28,7 +24,6 @@ public static class DesktopTiles
 
     public static ref Tile At(ref Tilemap map, Point position) => ref At(ref map, position.X, position.Y);
 
-    // Desktop getters return managed references. Bunny passes these properties by value.
     public static ushort ReadType(ref Tile tile) => tile.TileType;
     public static void WriteType(ref Tile tile, ushort type) => tile.TileType = type;
     public static ushort ReadWall(ref Tile tile) => tile.WallType;
@@ -43,8 +38,6 @@ public static class DesktopTiles
 
     public static int DustAmount(bool fail, Tile tile)
     {
-        // In this tML build Tile.GetHashCode() returns TileId, x * height + y.
-        // Verify identity before passing coordinates to modded NumDust hooks.
         var map = Main.tile;
         uint id = unchecked((uint)tile.GetHashCode());
         if (map.Height == 0 || id >= (uint)map.Width * map.Height)

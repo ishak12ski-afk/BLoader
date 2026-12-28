@@ -14,8 +14,6 @@ using Terraria.UI;
 
 namespace Terraria.DataStructures
 {
-    // Mobile projects see both the counter and its interface as value-type
-    // handles. Copies of either handle refer to the same live counter.
     internal sealed class ProjectileTextCounter
     {
         private readonly int[] types;
@@ -82,8 +80,6 @@ namespace BunnyLoader.Interop
         }
         internal static void Draw(On_UIElement.orig_Draw orig, UIElement element, SpriteBatch batch)
         {
-            // tML's OnDraw event drops the batch. Intercept Draw at the same
-            // point, before clipping and DrawSelf, keeping the caller's batch.
             if (listeners.TryGetValue(element, out var callbacks)) callbacks.Draw?.Invoke(element, batch);
             orig(element, batch);
         }
@@ -116,8 +112,6 @@ namespace BlpcBunnyApi
 {
     public sealed class BunnyBuffText : GlobalBuff
     {
-        // Suppress the vanilla duration only inside the icon draw that already
-        // received replacement text. Other consumers retain the real duration.
         [ThreadStatic] private static int currentSlot;
         [ThreadStatic] private static bool replaced;
 

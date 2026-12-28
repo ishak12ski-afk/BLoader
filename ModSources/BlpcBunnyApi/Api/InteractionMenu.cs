@@ -56,8 +56,6 @@ public static partial class DesktopInteractions
             buttons.Append(NPCInteractionDatabase.PetButton);
         } else if (owner == null || owner.GetType().GetMethod(nameof(ModNPC.SetChatButtons),
             new[] { typeof(string).MakeByRefType(), typeof(string).MakeByRefType() })?.DeclaringType != typeof(ModNPC)) {
-            // tML also passes the two legacy labels from a mod's SetChatButtons.
-            // Keep both slots, since either can appear or disappear during chat.
             buttons.Append(new DesktopOption(true));
             buttons.Append(new DesktopOption(false));
         }
@@ -69,9 +67,6 @@ public static partial class DesktopInteractions
 
     internal static string VanillaText(bool first) => (first ? firstText : secondText) ?? string.Empty;
 
-    // GUIChatDrawInner reads these flags immediately after DrawNPCChatButtons.
-    // A reordered vanilla option must still invoke its original slot. This also
-    // preserves native prices, healing and other per-frame local variables.
     internal static void VanillaClick(bool first)
     {
         Main.npcChatFocus2 = first;
@@ -116,8 +111,6 @@ public static partial class DesktopInteractions
             visible.Add((action, label, normal));
         }
 
-        // Desktop chat has four controller link points. Reserve the last for
-        // cycling pages only when all enabled actions cannot fit on one row.
         bool paged = visible.Count > 4;
         int pages = paged ? (visible.Count + 2) / 3 : 1;
         if (page >= pages) page = 0;
@@ -162,7 +155,6 @@ public static partial class DesktopInteractions
         var chosen = visible[start + hover].Action;
         if (!PreChatButtonClicked(chosen)) { ConsumeClick(); return; }
         if (chosen == NPCInteractionDatabase.CloseButton) {
-            // Mobile close handlers can still read TalkNPC during notification.
             ConsumeClick();
             Notify(npc, chosen);
             chosen.Interact();

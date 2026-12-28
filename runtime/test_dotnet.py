@@ -1,4 +1,3 @@
-"""Offline SDK discovery tests. The source adapter test runs the actual compilers."""
 import json
 from pathlib import Path
 import sys

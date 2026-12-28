@@ -1,4 +1,3 @@
-"""Check map entry labels and Split texture cleanup in a disposable tML server process."""
 import argparse
 from pathlib import Path
 import shutil
@@ -32,7 +31,7 @@ modReferences = BlpcBunnyApi, Split
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Check map entry labels and Split texture cleanup in a disposable tML server process.')
     parser.add_argument('install', type=Path)
     parser.add_argument('--profile', type=Path, default=ROOT / 'BLPC-Profile')
     args = parser.parse_args()

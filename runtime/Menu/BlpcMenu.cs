@@ -1,4 +1,3 @@
-// PC adaptation of tools/cheatbridge/bunny/CheatBridge.java. See BUNNY-LOADER-NOTICE.md.
 using System;
 using System.Collections.Generic;
 using System.Linq;

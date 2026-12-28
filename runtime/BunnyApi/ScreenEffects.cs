@@ -113,8 +113,6 @@ public sealed class ScreenCommands(ModScreenEffect effect)
     public void DrawShader(ScreenDrawOptions options = null) => DrawShader(effect.Shader, options);
     public void DrawShader(ScreenGraphics.Shader shader, ScreenDrawOptions options = null)
     {
-        // GLES fragment programs cannot be executed by FNA. Render beam
-        // uniforms in screen coordinates and report unknown effects once.
         var u = options?.Uniforms ?? effect.Uniforms;
         if (DesktopShader.Draw(effect, shader?.Path, u, options?.Textures)) return;
         if (u.GetValueOrDefault("uBeam") is not float[] { Length: >= 4 } beam) {

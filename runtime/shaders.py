@@ -1,4 +1,3 @@
-"""Translate additive Bunny screen effects to FNA Effect bytecode at import time."""
 import os
 from pathlib import Path
 import re
@@ -15,8 +14,6 @@ def translate(s):
         raise ValueError('too many texture inputs')
     for slot, name in enumerate(samplers, 1):
         s = re.sub(r'uniform\s+sampler2D\s+' + name + r'\s*;', f'sampler2D {name} : register(s{slot});', s)
-    # SpriteBatch blends this pass over the existing screen. Preserve the
-    # original RGB contribution without sampling the active render target.
     s = re.sub(r'\bblScreen\([^;]*\);', 'float4(0,0,0,0);', s)
     s = re.sub(r'\bvec([234])\b', r'float\1', s)
     s = re.sub(r'\bfloat([234])\(([^(),;\n]+)\)', r'((float\1)(\2))', s)
@@ -64,4 +61,4 @@ def compile_effects(source, report):
         except (ValueError, OSError, subprocess.TimeoutExpired) as e:
             report(f'{path.name}: using graphics fallback ({e})')
         finally:
-            path.unlink()  # temporary extracted input, original .bl stays intact
+            path.unlink()

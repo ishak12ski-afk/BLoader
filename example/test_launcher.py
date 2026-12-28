@@ -1,4 +1,3 @@
-"""Check the built launcher using temporary copies. No game process is started."""
 from pathlib import Path
 import shutil
 import subprocess

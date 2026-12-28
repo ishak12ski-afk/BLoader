@@ -1,5 +1,3 @@
-// The optional desktop backend owns all world I/O. Never swap Main's active
-// files, invoke save/load hooks or copy the mobile world's companion files.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -101,8 +99,6 @@ public static class SubworldLoader
         Invoke(world, "Register", () => {
             if (!string.IsNullOrEmpty(world.WorldFile) || world.Width is < 200 or > 8400 || world.Height is < 160 or > 2400 ||
                 !SubworldProfile.ValidName(world.FileName)) return;
-            // SubworldLibrary 2.3's cross-mod registration stores the list by
-            // reference. Build its passes at travel time, once all tile IDs exist.
             var tasks = new List<GenPass>();
             var name = library.Call("Register", world.Mod, world.Name, world.Width, world.Height, tasks,
                 null, -1, world.Persistent, !world.SavePlayerChanges, world.RandomTileUpdates, false,

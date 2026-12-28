@@ -1,4 +1,3 @@
-// Managed counterparts for Bunny's 1.4.5 loot wrappers. See BUNNY-LOADER-NOTICE.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,8 +8,6 @@ using Terraria.ModLoader;
 
 namespace Terraria.GameContent.ItemDropRules;
 
-// A mod may wrap a managed tML rule using a Bunny handle. Keep its actual
-// chain list, so edits are visible to the normal tML drop resolver.
 public class NativeDropRule : IItemDropRule
 {
     private readonly IItemDropRule target;
@@ -51,8 +48,6 @@ public class CommonDropScalingWithOnlyBadLuck : CommonDrop
     {
         var random = Main.rand;
         float luck = info.player?.luck ?? 0;
-        // Use the 1.4.5 RollOnlyBadLuck distribution. The 1.4.4 RollLuck
-        // implementation also applies positive luck and has different bounds.
         int range = luck < 0 && random.NextFloat() < -luck
             ? random.Next(chanceDenominator / 2, chanceDenominator) : chanceDenominator;
         if (random.Next(range) >= chanceNumerator)
@@ -93,7 +88,6 @@ public class DropBasedOnExtraGel : NativeDropRule, INestedItemDropRule
     }
     private IItemDropRule Selected => DesktopDropConditions.ExtraGel ? ruleForExtraGel : ruleForNormal;
     public override bool CanDrop(DropAttemptInfo info) => Selected.CanDrop(info);
-    // tML calls the nested overload so the selected rule's own chains still run.
     public override ItemDropAttemptResult TryDroppingItem(DropAttemptInfo info) =>
         new() { State = ItemDropAttemptResultState.DidNotRunCode };
     public ItemDropAttemptResult TryDroppingItem(DropAttemptInfo info, ItemDropRuleResolveAction resolveAction) =>
@@ -170,9 +164,6 @@ public static class DesktopDropConditions
     }
 }
 
-// tML 1.4.4 has no Skyblock seed flag. Infer Skyblock maps by the 1.4.5
-// occupancy cutoff, checking altars in the same pass. No work is done for mods
-// that never request these rules. Only the server reads tiles in multiplayer.
 internal sealed class DropWorld : ModSystem
 {
     internal static bool Requested, NoAltars, LowTiles;

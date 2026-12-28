@@ -1,4 +1,3 @@
-"""Compile the Windows shortcut and bind it to this exact BLPCExample.tmod."""
 import hashlib
 import os
 from pathlib import Path

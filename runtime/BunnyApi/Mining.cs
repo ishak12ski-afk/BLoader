@@ -16,7 +16,6 @@ public static class DesktopMining
         out int extra, out int extraCount, bool large);
 }
 
-// Slot indices and network identity can both be reused in single-player.
 public sealed class ShotGeneration : GlobalProjectile
 {
     private static uint generation;

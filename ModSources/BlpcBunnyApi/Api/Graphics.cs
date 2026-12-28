@@ -46,7 +46,6 @@ public readonly struct GUIMana
 
 namespace Terraria.DataStructures
 {
-    // Bunny's PlayerDrawSet exposes a mutable list with a by-ref indexer.
     public readonly struct DrawDataList : IEnumerable<DrawData>
     {
         private readonly List<DrawData> items;
@@ -66,8 +65,6 @@ namespace Terraria.DataStructures
 
 namespace BunnyLoader.Interop
 {
-    // Capture the star centres independently of the fill animation. With bars,
-    // custom layouts or no visible stars the client uses its own fallback.
     public sealed class ManaStarRegion : ModResourceOverlay
     {
         private Vector2 first, last;
@@ -106,8 +103,6 @@ namespace BunnyLoader.Interop
         }
     }
 
-    // A tML Projectile slot can be reused. Key the layer by its ModProjectile
-    // instance so that the next occupant cannot inherit a previous draw order.
     public sealed class MobileProjectileLayers : GlobalProjectile
     {
         private sealed class Placement { public int Layer; }
@@ -118,7 +113,6 @@ namespace BunnyLoader.Interop
             var modProjectile = projectile.ModProjectile;
             if (layer is >= 1 and <= 5) placements.GetOrCreateValue(modProjectile).Layer = layer;
             else if (layer is 7 or 8) {
-                // Player.heldProj is already set by the weapon AI or Terraria's whip AI.
                 placements.Remove(modProjectile);
                 modProjectile.DrawHeldProjInFrontOfHeldItemAndArms = layer == 8;
             } else throw new ArgumentOutOfRangeException(nameof(layer));
@@ -148,7 +142,6 @@ namespace BunnyLoader.Interop
             return buffer;
         }
 
-        // SpriteDrawBuffer owns two resources but exposes no Dispose method.
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "vertexBuffer")]
         private static extern ref DynamicVertexBuffer Vertices(SpriteDrawBuffer value);
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "indexBuffer")]
@@ -179,14 +172,10 @@ namespace BunnyLoader.Interop
             InvokeBegin(batch, sort, blend, sampler, depth, raster, effect, transform, deferred);
         public static void End(ref SpriteBatch batch) => InvokeEnd(batch);
 
-        // The mobile renderer carries an extra flag independently of SpriteSortMode.
-        // Preserve it across a mod's End/Begin restart, including calls through hooks.
         private sealed class BatchState { public bool Deferred = true; }
         private static readonly ConditionalWeakTable<SpriteBatch, BatchState> batches = new();
         public static bool BatchDeffered(ref SpriteBatch batch) => batches.GetOrCreateValue(batch).Deferred;
 
-        // Checked against the installed FNA field by the converter. This also observes
-        // batches opened by Terraria outside of the mobile event chain.
         [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "beginCalled")]
         private static extern ref bool BeginCalledField(SpriteBatch batch);
         public static bool IsDrawing(SpriteBatch batch) => BeginCalledField(batch);
@@ -211,8 +200,6 @@ namespace BunnyLoader.Interop
             if (!BeginCalledField(batch)) throw new InvalidOperationException("SpriteBatch.Begin is required before Draw.");
             int width = source?.Width ?? texture.Width, height = source?.Height ?? texture.Height;
             if (width == 0 || height == 0) return;
-            // FNA's deferred path applies its transform and blend state on flush.
-            // Immediate batches already have the active shader and render states.
             if (SortMode(batch) != SpriteSortMode.Immediate) Flush(batch);
             var destination = new Vector4(position.X, position.Y, width * scale.X, height * scale.Y);
             var buffer = GradientBuffer.ForDevice(batch.GraphicsDevice);

@@ -1,4 +1,3 @@
-// Managed views over tML's current registries. The dictionaries are replaced on reload.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -76,7 +75,6 @@ namespace BunnyLoader.Interop
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
-    // Bunny uses mutable, shared portrait objects. Keep that behavior when copied or cast.
     public sealed class BasicNPCPortrait
     {
         internal string Path { get; }
@@ -120,8 +118,6 @@ namespace BunnyLoader.Interop
         public static BestiaryInfoList Info(ref BestiaryEntry entry) => new(entry.Info);
         public static void SetTexture(ref DrawModifiers modifiers, GameString texture) => modifiers.CustomTexturePath = texture;
 
-        // Bunny exposes the spawn condition tags as static properties. tML publishes
-        // the same tags as fields. Keep the original property walk for hybrid types.
         public static PropertyInfo[] TagProperties(Type type, BindingFlags flags, Dictionary<string, IBestiaryInfoElement> names)
         {
             if (type.DeclaringType == typeof(BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions)) {
@@ -149,8 +145,6 @@ namespace BlpcBunnyApi
 {
     using BunnyLoader.Interop;
 
-    // Terraria 1.4.4 has no NPCPortraits registry. Render the registered frame
-    // next to the desktop dialog, respecting UI scale and existing interface layers.
     public sealed class BunnyChatPortraits : ModSystem
     {
         private readonly Dictionary<string, Asset<Texture2D>> portraits = new();

@@ -27,8 +27,6 @@ internal sealed partial class Converter
             call.Name is "Gel" or "ScalingWithOnlyBadLuck") {
             target = libraries[1].GetType(DropNamespace + "DesktopDropFactories");
         } else if (call.HasThis && ins.OpCode == OpCodes.Callvirt) {
-            // Vanilla desktop rules implement the interfaces directly. Dispatch
-            // through their slots even for a call inherited from a Bunny base.
             string contract = owner.Name switch {
                 "NativeDropRule" => "IItemDropRule",
                 "NativeDropCondition" when call.Name == "GetConditionDescription" => "IProvideItemConditionDescription",

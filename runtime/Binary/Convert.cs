@@ -1,5 +1,3 @@
-// Translate managed Bunny v3 metadata and call sites without loading the incoming assembly.
-// Desktop assemblies are metadata inputs only. Unresolved APIs prevent publication.
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -95,7 +93,6 @@ internal sealed partial class Converter : IDisposable
         var bunny = mod.AssemblyReferences.SingleOrDefault(a => a.Name == "BunnyLoader")
             ?? throw new InvalidDataException("The DLL does not reference BunnyLoader.");
         var methods = mod.GetTypes().SelectMany(t => t.Methods).ToArray();
-        // Cecil lazily reads signatures. Read IL before changing any value-type flags.
         foreach (var method in methods) {
             if (method.HasBody) _ = method.Body.Instructions.Count;
             _ = method.Overrides.Count;
@@ -140,8 +137,6 @@ internal sealed partial class Converter : IDisposable
         }
         AdaptReferences(methods, members);
         AdaptDialogueTypes();
-        // Reading a previously deferred signature in Cecil can mark a mobile
-        // wrapper as a value type again. The desktop definitions are authoritative.
         foreach (var type in types) if (mapped.TryGetValue(type.FullName, out var targetType)) type.IsValueType = targetType.IsValueType;
         foreach (var a in mod.AssemblyReferences.ToArray()) {
             if (a == bunny || a.Version.Major <= Environment.Version.Major || !a.Name.StartsWith("System.")) continue;
@@ -161,8 +156,6 @@ internal sealed partial class Converter : IDisposable
             int before = rewrites;
             NormalizeMobileIL(body);
             if (method.FullName == "System.Void Split.SplitTextures::Terraria.ModLoader.ILoadable.Unload()") {
-                // Split clears every public field, including a const string.
-                // Skip immutable fields before pushing the target and null.
                 foreach (var op in body.Instructions.ToArray()) {
                     if (op.OpCode != OpCodes.Callvirt || op.Operand is not MethodReference set ||
                         set.FullName != "System.Void System.Reflection.FieldInfo::SetValue(System.Object,System.Object)" ||
@@ -183,8 +176,6 @@ internal sealed partial class Converter : IDisposable
                 }
             }
             if (RewriteCatalogPattern(body)) rewrites++;
-            // Several rewrites consume a later instruction (for example a stind.i4
-            // becomes a desktop property setter). Never lower that setter a second time.
             var original = body.Instructions.Select(i => (Ins: i, i.OpCode, i.Operand)).ToArray();
             foreach (var (ins, code, operand) in original) {
                 if (ins.OpCode != code || !ReferenceEquals(ins.Operand, operand)) continue;
@@ -303,8 +294,6 @@ internal sealed partial class Converter : IDisposable
         } else return false;
 
         if (ins.OpCode != OpCodes.Call && ins.OpCode != OpCodes.Callvirt) return false;
-        // Preserve branch targets by reusing the original instruction for the first operation.
-        // The struct receiver is a managed address. PC instance calls require the object itself.
         var steps = new List<Instruction>();
         if (indirect) {
             var parameters = call.Parameters.Select(p => CloseType(p.ParameterType, call)).ToArray();

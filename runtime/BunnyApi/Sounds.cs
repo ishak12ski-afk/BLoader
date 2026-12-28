@@ -1,4 +1,3 @@
-// Managed audio for Bunny packages. All playback goes through the desktop sound engine.
 using System;
 using System.Reflection;
 using Microsoft.Xna.Framework;
@@ -22,8 +21,6 @@ public readonly struct LegacySoundStyle
 
 public static class DesktopSound
 {
-    // The converter verifies this exact tML signature before accepting numeric calls.
-    // Use the game's table for variant-specific IDs, including numbered zombie sounds.
     private static class Numbers
     {
         internal static readonly Func<int, int, SoundStyle?> Resolve = typeof(SoundID)

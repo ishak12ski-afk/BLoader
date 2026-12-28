@@ -1,4 +1,3 @@
-"""Build and install a Bunny Loader source package through desktop tModLoader."""
 
 import argparse
 import json
@@ -138,7 +137,6 @@ def extract_sources(archive, root, entries, source, binary=False):
                 shutil.copyfileobj(original, output)
     if binary:
         return
-    # A Bunny mod may consist of a global class or nested hook sources only.
     with (source / "__BLPCMarker.cs").open("x", encoding="utf-8") as marker:
         marker.write(f"namespace {source.name}_BLPC {{ internal static class Marker {{ }} }}\n")
 
@@ -193,7 +191,7 @@ def install_package(package, install, mods, replace=False, prepare=unpack_packag
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Build and install a Bunny Loader source package through desktop tModLoader.')
     parser.add_argument("package", type=Path, help="Bunny Loader .bl, .bmod or .zip")
     parser.add_argument("--tml", type=Path, required=True, help="Folder containing tModLoader.dll")
     parser.add_argument("--mods", type=Path, required=True, help="Destination Mods folder")

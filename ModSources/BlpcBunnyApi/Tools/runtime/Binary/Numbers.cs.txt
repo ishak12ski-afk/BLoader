@@ -4,8 +4,6 @@ using Mono.Cecil.Cil;
 
 internal sealed partial class Converter
 {
-    // Bunny exposes narrow integral ref properties. Use the full PC field on both
-    // reads and writes. Never write through a byte pointer into an Int32 field.
     private bool RewriteNumber(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
         if (ins.OpCode != OpCodes.Call || !call.HasThis || call.HasParameters || !call.Name.StartsWith("get_") ||

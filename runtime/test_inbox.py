@@ -1,4 +1,3 @@
-"""Run with python -I -B runtime/test_inbox.py."""
 from pathlib import Path
 import json
 import sys

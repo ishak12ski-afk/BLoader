@@ -1,4 +1,3 @@
-"""Run with python -I -B runtime/test_sync.py. Uses a temporary BLPC installation."""
 from contextlib import redirect_stdout
 from io import StringIO
 import json

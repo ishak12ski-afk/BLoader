@@ -1,4 +1,3 @@
-"""Build a mobile-only loot probe against compile-time contracts in a temporary folder."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

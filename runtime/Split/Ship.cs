@@ -1,4 +1,3 @@
-// Single-player adaptation of the Split Team / Mantovani stranded ship layout.
 using System;
 using System.Text;
 using Microsoft.Xna.Framework;
@@ -97,7 +96,6 @@ public sealed class ShipSystem : ModSystem
     {
         int[] blocks = {0, TileType<FrostbiteWoodTile>(), TileType<FrostbiteWoodPlatformTile>(), TileType<WhiteWoodenBeamTile>()};
         int[] back = {0, WallType<FrostbiteWoodWallWall2>(), WallType<FrostbiteSailWall>(), WallType<FrostbiteWoodFenceWall>()};
-        // The original value 5 excavates a cave. Sky placement never clears anything.
         for (int x = 0; x < Width; x++)
         for (int y = 0; y < Height; y++)
         {

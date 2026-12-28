@@ -29,7 +29,6 @@ internal sealed partial class Converter
         string result = call.ReturnType.FullName;
         switch (owner.FullName) {
             case "Terraria.ID.SoundID" when !call.HasThis && !call.HasParameters && call.Name.StartsWith("get_"):
-                // The PC table is readonly. Only transform actual reads of mobile ref getters.
                 if (result != LegacyStyle + "&" || ins.Next?.OpCode.Code != Code.Ldobj ||
                     ins.Next.Operand is not TypeReference value || value.FullName != LegacyStyle ||
                     !IsSoundExpression(body, new HashSet<Instruction> { ins.Next })) return false;
@@ -49,7 +48,6 @@ internal sealed partial class Converter
                 return RewriteSoundRef(body, ins, call, owner);
 
             case NativeStyle when call.HasThis && call.Name.StartsWith("set_") && call.Parameters.Count == 1:
-                // The Bunny init property has an IsExternalInit modreq. tML exposes a regular setter.
                 if (call.ReturnType is not RequiredModifierType init || init.ElementType.MetadataType != MetadataType.Void ||
                     init.ModifierType.FullName != "System.Runtime.CompilerServices.IsExternalInit") return false;
                 var setter = owner.Methods.FirstOrDefault(m => m.IsSetter && m.Name == call.Name && m.IsPublic && m.HasThis &&
@@ -80,8 +78,6 @@ internal sealed partial class Converter
         }
     }
 
-    // These Bunny ref properties are nullable fields on desktop. Convert the paired access,
-    // preserving real writes and null clears without reinterpreting the struct layouts.
     private bool RewriteSoundRef(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
         bool position = owner.FullName == "Terraria.Audio.ActiveSound";
@@ -111,7 +107,6 @@ internal sealed partial class Converter
         return true;
     }
 
-    // A second entry into the expression would have a mobile pointer on the stack.
     private static bool IsSoundExpression(MethodBody body, HashSet<Instruction> expression)
     {
         foreach (var i in body.Instructions) {
@@ -123,8 +118,6 @@ internal sealed partial class Converter
             expression.Contains(h.HandlerStart) || expression.Contains(h.HandlerEnd) || expression.Contains(h.FilterStart));
     }
 
-    // Track only values pushed above the ref. Accept straight-line and conditional assignments
-    // if every path consumes that exact ref at a single matching ldobj, initobj or stobj.
     private static Instruction FindRefAccess(MethodBody body, Instruction getter, string value,
         Code read = Code.Nop, Code write = Code.Nop, int depthAtStart = 0)
     {

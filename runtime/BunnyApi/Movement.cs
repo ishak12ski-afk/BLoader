@@ -10,8 +10,6 @@ namespace Terraria;
 
 public static class BunnyMovement
 {
-    // The tML state exposes Enabled and Active as read-only. Mobile mods also
-    // assign them directly, including chained assignments before a jump starts.
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_enabled")]
     private static extern ref bool Enabled(ref ExtraJumpState state);
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_active")]

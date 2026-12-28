@@ -9,8 +9,6 @@ internal sealed partial class Converter
     {
         var code = body.Instructions;
         if (code.Count == 0) return;
-        // Mobile post-processing can leave a run of unreachable padding after
-        // a return. The CLR rejects a possible fall-through at the end of IL.
         if (!body.HasExceptionHandlers && code[^1].OpCode == OpCodes.Nop) {
             var last = code.LastOrDefault(i => i.OpCode != OpCodes.Nop);
             if (last?.OpCode == OpCodes.Ret && !code.Any(i =>
@@ -20,8 +18,6 @@ internal sealed partial class Converter
                 rewrites++;
             }
         }
-        // Close a leaked generic out-parameter local from its actual call site.
-        // A !1 in a non-generic method is invalid even if the call itself is valid.
         if (!body.Method.DeclaringType.HasGenericParameters && !body.Method.HasGenericParameters) {
             foreach (var v in body.Variables.Where(v => v.VariableType is GenericParameter)) {
                 var types = code.Where(i => i.Operand == v && i.OpCode.Code is Code.Ldloca or Code.Ldloca_S &&
@@ -34,8 +30,6 @@ internal sealed partial class Converter
                 else errors.Add("Unbound local in " + body.Method.FullName);
             }
         }
-        // A return from try or catch must leave the protected region first.
-        // Preserve branch targets by changing each ret in place.
         if (!body.HasExceptionHandlers) return;
         bool Within(Instruction at, Instruction start, Instruction end) =>
             start != null && at.Offset >= start.Offset && (end == null || at.Offset < end.Offset);

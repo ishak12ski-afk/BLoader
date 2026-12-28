@@ -1,5 +1,3 @@
-// Mobile SpriteBatch events cover calls routed through the converter. Cache each
-// composed chain at subscription time so drawing doesn't allocate per sprite.
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;

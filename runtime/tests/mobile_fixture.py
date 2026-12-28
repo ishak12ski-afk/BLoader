@@ -1,4 +1,3 @@
-"""Build a source-free Bunny v3 probe. The compile-time API stub stays outside the .bl."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -223,7 +222,6 @@ public sealed class ProbeSystem : ModSystem {
         var sound = probe.Item.UseSound;
         if (probe.Item.IsNull || probe.Item.useStyle != 1 || probe.Item.armorPenetration != 3 || !sound.HasValue)
             throw new InvalidOperationException("BunnyBinaryProbe: item properties failed");
-        // Use the loader's virtual slots so both calls pass through the desktop overrides.
         ((ModItem)probe).PostUpdate(default);
         ModProjectile shot = ModContent.GetInstance<ProbeProjectile>();
         Color light = default;

@@ -1,4 +1,3 @@
-"""Build BLPC-Play.exe with the location and digest of this signed Python install."""
 import hashlib
 import os
 from pathlib import Path

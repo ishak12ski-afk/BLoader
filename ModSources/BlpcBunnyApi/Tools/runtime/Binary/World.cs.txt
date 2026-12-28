@@ -56,8 +56,6 @@ internal sealed partial class Converter
             bool compound = ins.Next?.OpCode == OpCodes.Dup && ins.Next.Next?.OpCode.Code == read;
             var use = FindRefAccess(body, compound ? ins.Next : ins, null, read, write);
             if (compound) {
-                // Replace the read, then follow the remaining copy of the address
-                // through the arithmetic up to the matching store.
                 var load = ins.Next.Next;
                 if (use != load || GraphicsBranchInto(body, ins.Next, load)) return false;
                 var store = FindRefAccess(body, load, null, read, write, 1);

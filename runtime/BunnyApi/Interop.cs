@@ -1,4 +1,3 @@
-// Managed equivalents for BunnyLoader/Interop/GameTypes.cs. See BUNNY-LOADER-NOTICE.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,7 +5,6 @@ using System.Runtime.CompilerServices;
 
 namespace BunnyLoader.Interop;
 
-// A desktop reference is kept alive by the GC. There is no Android object address.
 public interface IGameObject
 {
     bool IsNull { get; }
@@ -52,7 +50,6 @@ public readonly struct GameArray<T> : IGameObject, IEnumerable<T>
 {
     private readonly T[] values;
 
-    // This constructor is a live view. Bunny's implicit conversions copy the elements.
     public GameArray(T[] values) => this.values = values;
     object IGameObject.ManagedValue => values;
     public bool IsNull => values == null;

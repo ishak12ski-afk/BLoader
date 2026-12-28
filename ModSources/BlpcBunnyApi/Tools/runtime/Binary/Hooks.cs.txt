@@ -4,8 +4,6 @@ using Mono.Cecil.Cil;
 
 internal sealed partial class Converter
 {
-    // A mod can put the first override several classes below the loader type.
-    // If the mobile slot already exists in the mod, its bridge is inherited.
     private TypeDefinition FindHookParent(MethodDefinition method, TypeReference parent)
     {
         for (int depth = 0; depth < 64 && parent != null; depth++) {
@@ -15,15 +13,11 @@ internal sealed partial class Converter
                 continue;
             }
             if (!mapped.TryGetValue(parent.FullName, out var type)) return null;
-            // An intermediate generic mod class can declare unrelated hooks
-            // with closed type parameters. Only adapt known loader signatures.
             return depth == 0 || DesktopHook(method, type, out _) != null ? type : null;
         }
         return null;
     }
 
-    // The CLR substitutes the entity type and mod type when inheriting, for example,
-    // ModType<Item, ModItem>.Clone(!0). Cecil's open definition still contains !0 / !1.
     private static bool ClosedHook(MethodDefinition method, TypeDefinition parent)
     {
         if (method.Name is not ("Clone" or "AppliesToEntity" or "SetDefaults")) return false;
@@ -40,8 +34,6 @@ internal sealed partial class Converter
         return false;
     }
 
-    // Only remove a known extra Bunny argument and require every other parameter,
-    // including ref/out positions, to match the desktop hook exactly.
     private static MethodDefinition DesktopHook(MethodReference mobile, TypeDefinition parent, out int slot)
     {
         slot = -1;
@@ -91,8 +83,6 @@ internal sealed partial class Converter
                 if (!EmitHookArgument(il, bridge, baseType, method.Parameters[i].ParameterType.FullName)) return false;
             } else il.Emit(OpCodes.Ldarg, bridge.Parameters[i < slot ? i : i - 1]);
         }
-        // Keep the old overload and its token for in-mod calls and subclass overrides.
-        // Only the desktop overload occupies the base loader's virtual slot.
         il.Emit(OpCodes.Callvirt, method);
         il.Emit(OpCodes.Ret);
         method.IsNewSlot = true;
@@ -114,10 +104,8 @@ internal sealed partial class Converter
         }
         if (extra == "Terraria.Item") return LoadEntity("Item");
 
-        // The mobile assembly doesn't necessarily mention Main or Projectile directly.
         var main = libraries[0].GetType("Terraria.Main");
         if (extra == "System.Boolean") {
-            // Desktop RandomUpdate doesn't pass Bunny's underground flag.
             var surface = main.Fields.FirstOrDefault(f => f.Name == "worldSurface" && f.IsPublic &&
                 f.IsStatic && f.FieldType.MetadataType == MetadataType.Double);
             if (surface == null) return false;
@@ -140,8 +128,6 @@ internal sealed partial class Converter
         return true;
     }
 
-    // A mobile call to the loader itself (including base.PreDraw) must target the
-    // desktop signature. Preserve argument evaluation, dispatch and branch targets.
     private bool RewriteHookCall(MethodBody body, Instruction ins, MethodReference call, TypeDefinition owner)
     {
         if (ins.OpCode != OpCodes.Call && ins.OpCode != OpCodes.Callvirt ||

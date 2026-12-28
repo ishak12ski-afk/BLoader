@@ -26,7 +26,6 @@ namespace Terraria.ModLoader
 
 namespace Terraria.ID
 {
-    // Resolve arrays on every access. tML resizes them when registering content.
     public sealed class ContentTable<T> where T : class
     {
         private readonly Func<T[]> data;
@@ -118,7 +117,6 @@ namespace BunnyLoader.Interop
         public static PortraitOffsetTable NPCPortraitsCloseUpOffsets { get; } = new();
         public static PortraitOffsetTable NPCPortraitsFullBodyRetroOffsets { get; } = new();
 
-        // Desktop SpawnTileY is the selected surface tile.
         public static int GroundTileY(in NPCSpawnInfo info) => info.SpawnTileY;
         public static int SpawnWallType(in NPCSpawnInfo info) =>
             WorldGen.InWorld(info.SpawnTileX, info.SpawnTileY, 0) ? Main.tile[info.SpawnTileX, info.SpawnTileY].WallType : -1;
