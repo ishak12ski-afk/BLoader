@@ -3,3 +3,5 @@ BLoader — поддержка модов Bunny Loader в tModLoader.
 Для запуска уже конвертированных модов достаточно этого файла. Для импорта .bl на Windows установите комплект BLoader с папкой ModSources. Положите доверенные архивы и их зависимости в ModSources/BlpcBunnyApi/mods и включите BLoader. После импорта заново откройте список модов и включите нужные моды.
 
 Поддерживается часть API Bunny Loader. Совместимость зависит от мода.
+
+BLoaders github - https://github.com/ishak12ski-afk/BLoader
